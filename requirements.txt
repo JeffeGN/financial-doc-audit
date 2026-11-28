@@ -1,0 +1,5 @@
+﻿charset-normalizer==3.5.3
+Faker==40.63.0
+pillow==13.0.0
+reportlab==5.1.2
+tzdata==2026.6
