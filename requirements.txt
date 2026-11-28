@@ -12,6 +12,7 @@ h11==0.16.0
 httpcore2==2.16.2
 httpx2==2.16.2
 idna==3.20
+numpy==2.5.5
 pillow==13.0.0
 pyasn1==0.6.5
 pyasn1_modules==0.4.2
