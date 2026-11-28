@@ -942,6 +942,92 @@
       return I18N[currentLang];
     }
 
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function translateTaxReasonPt(rawMessage) {
+      const lower = String(rawMessage || "").toLowerCase();
+      if (lower.includes("check digit") || lower.includes("checksum") || lower.includes("modulo")) {
+        return "dígitos verificadores inválidos pelo algoritmo Módulo 11";
+      }
+      if (lower.includes("repeated") || lower.includes("identical") || lower.includes("same digit")) {
+        return "sequência de dígitos repetidos inválida";
+      }
+      if (lower.includes("14 digits") || lower.includes("11 digits") || lower.includes("length")) {
+        return "quantidade de dígitos inválida";
+      }
+      if (lower.includes("format")) {
+        return "formatação cadastral inválida";
+      }
+      return "falha na validação do dígito verificador Módulo 11";
+    }
+
+    function formatAuditFinding(finding) {
+      const dict = t();
+      const pagePrefix = `[${dict.pageShort} ${finding.page_number}]`;
+
+      if (currentLang === "en") {
+        return `${pagePrefix} ${finding.message}`;
+      }
+
+      const rawMsg = String(finding.message || "");
+      const expected = finding.expected_value || "";
+      const actual = finding.actual_value || "";
+      const diffPart = finding.discrepancy ? ` (diferença de ${finding.discrepancy})` : "";
+
+      switch (finding.rule_code) {
+        case "LINE_ITEM_MATH_MISMATCH": {
+          const itemMatch = rawMsg.match(
+            /^Line item '(.+?)' on page \d+: (.+?) x ([0-9.-]+) = ([0-9.-]+), but subtotal is ([0-9.-]+) \(diff ([+-]?[0-9.-]+)\)\./
+          );
+          if (itemMatch) {
+            return `${pagePrefix} Divergência matemática no item '${itemMatch[1]}': ${itemMatch[2]} x R$ ${itemMatch[3]} = R$ ${itemMatch[4]}, mas o subtotal declarado é R$ ${itemMatch[5]} (diferença de ${itemMatch[6]}).`;
+          }
+          return `${pagePrefix} Divergência matemática no subtotal do item: esperado R$ ${expected}, mas o valor declarado é R$ ${actual}${diffPart}.`;
+        }
+
+        case "INVOICE_TOTAL_MISMATCH": {
+          const invMatch = rawMsg.match(/^Invoice (.+?) total mismatch/);
+          const invLabel = invMatch ? ` ${invMatch[1]}` : "";
+          return `${pagePrefix} Divergência no total da nota fiscal${invLabel}: a soma dos subtotais dos itens é R$ ${expected}, mas o total declarado é R$ ${actual}${diffPart}.`;
+        }
+
+        case "STATEMENT_BALANCE_MISMATCH": {
+          const stmtMatch = rawMsg.match(
+            /opening \(([0-9.-]+)\) \+ net transactions \(([+-]?[0-9.-]+)\) = ([0-9.-]+), but declared closing balance is ([0-9.-]+) \(diff ([+-]?[0-9.-]+)\)/
+          );
+          if (stmtMatch) {
+            return `${pagePrefix} Divergência na conciliação do extrato bancário: saldo anterior (R$ ${stmtMatch[1]}) + movimentações líquidas (${stmtMatch[2]}) = R$ ${stmtMatch[3]}, mas o saldo final declarado é R$ ${stmtMatch[4]} (diferença de ${stmtMatch[5]}).`;
+          }
+          return `${pagePrefix} Divergência na conciliação do extrato bancário: saldo final esperado de R$ ${expected}, mas o saldo declarado é R$ ${actual}${diffPart}.`;
+        }
+
+        case "INVALID_ISSUER_CNPJ":
+          return `${pagePrefix} CNPJ do prestador inválido (${actual}): ${translateTaxReasonPt(rawMsg)}.`;
+
+        case "INVALID_RECIPIENT_CNPJ":
+          return `${pagePrefix} CNPJ do tomador inválido (${actual}): ${translateTaxReasonPt(rawMsg)}.`;
+
+        case "INVALID_ACCOUNT_CNPJ":
+          return `${pagePrefix} CNPJ do titular da conta inválido (${actual}): ${translateTaxReasonPt(rawMsg)}.`;
+
+        case "INVALID_PAYER_CNPJ":
+          return `${pagePrefix} CNPJ do pagador inválido (${actual}): ${translateTaxReasonPt(rawMsg)}.`;
+
+        case "INVALID_PAYEE_CPF":
+          return `${pagePrefix} CPF do recebedor inválido (${actual}): ${translateTaxReasonPt(rawMsg)}.`;
+
+        default:
+          return `${pagePrefix} ${rawMsg}`;
+      }
+    }
+
     function applyLanguage(lang) {
       currentLang = lang;
       localStorage.setItem("ui_lang", lang);
@@ -1090,7 +1176,7 @@
         link.href = `/files/raw/${encodeURIComponent(filename)}`;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.innerHTML = `<span>${filename}</span><span class="doc-tag">${getDocCategoryLabel(filename)} ↗</span>`;
+        link.innerHTML = `<span>${escapeHtml(filename)}</span><span class="doc-tag">${escapeHtml(getDocCategoryLabel(filename))} ↗</span>`;
         li.appendChild(link);
         list.appendChild(li);
       });
@@ -1143,9 +1229,9 @@
         const details = currentLang === "en" ? rule.details_en || rule.details : rule.details;
         cardsHtml += `
           <div class="metric-card">
-            <div class="metric-label">${label}</div>
+            <div class="metric-label">${escapeHtml(label)}</div>
             <div class="metric-value">${rule.accuracy_pct.toFixed(1)}%</div>
-            <div class="metric-sub">${details}</div>
+            <div class="metric-sub">${escapeHtml(details)}</div>
           </div>
         `;
       });
@@ -1159,14 +1245,14 @@
         const details =
           rep.findings.length === 0
             ? dict.noFindings
-            : rep.findings.map((f) => `[${dict.pageShort} ${f.page_number}] ${f.message}`).join(" | ");
+            : rep.findings.map((f) => formatAuditFinding(f)).join(" | ");
 
         tr.innerHTML = `
-          <td><a href="/files/raw/${encodeURIComponent(rep.source_filename)}" target="_blank" style="color:#93c5fd;text-decoration:none;">${rep.source_filename}</a></td>
-          <td>${dict.docTypes[rep.doc_type] || rep.doc_type}</td>
-          <td><span class="status-pill ${statusClass}">${rep.status}</span></td>
+          <td><a href="/files/raw/${encodeURIComponent(rep.source_filename)}" target="_blank" style="color:#93c5fd;text-decoration:none;">${escapeHtml(rep.source_filename)}</a></td>
+          <td>${escapeHtml(dict.docTypes[rep.doc_type] || rep.doc_type)}</td>
+          <td><span class="status-pill ${statusClass}">${escapeHtml(rep.status)}</span></td>
           <td>${rep.finding_count}</td>
-          <td>${details}</td>
+          <td>${escapeHtml(details)}</td>
         `;
         tbody.appendChild(tr);
       });
