@@ -1,0 +1,728 @@
+[
+  {
+    "doc_id": "invoice_01",
+    "filename": "invoice_01.pdf",
+    "doc_type": "service_invoice",
+    "layout_variant": 1,
+    "is_scanned": false,
+    "expected_audit_pass": true,
+    "injected_anomalies": [],
+    "payload": {
+      "invoice_number": "NFS-2026001",
+      "issue_date": "26/11/2026",
+      "issuer_name": "Alves S/A",
+      "issuer_cnpj": "25.016.525/0001-46",
+      "recipient_name": "Teixeira S.A.",
+      "recipient_cnpj": "63.193.008/0001-31",
+      "items": [
+        {
+          "description": "Whiteboard one-to-one web-readiness",
+          "quantity": 1,
+          "unit_price": 211.76,
+          "subtotal": 211.76
+        },
+        {
+          "description": "Extend efficient action-items",
+          "quantity": 3,
+          "unit_price": 491.01,
+          "subtotal": 1473.03
+        },
+        {
+          "description": "Enhance global platforms",
+          "quantity": 2,
+          "unit_price": 1115.32,
+          "subtotal": 2230.64
+        },
+        {
+          "description": "Innovate e-business applications",
+          "quantity": 5,
+          "unit_price": 290.41,
+          "subtotal": 1452.05
+        }
+      ],
+      "calculated_total": 5367.48,
+      "declared_total": 5367.48
+    }
+  },
+  {
+    "doc_id": "invoice_02",
+    "filename": "invoice_02.pdf",
+    "doc_type": "service_invoice",
+    "layout_variant": 2,
+    "is_scanned": false,
+    "expected_audit_pass": true,
+    "injected_anomalies": [],
+    "payload": {
+      "invoice_number": "NFS-2026002",
+      "issue_date": "2026-11-26",
+      "issuer_name": "Pires",
+      "issuer_cnpj": "68.570.220/0001-94",
+      "recipient_name": "Brito Garcia Ltda.",
+      "recipient_cnpj": "48.136.760/0001-57",
+      "items": [
+        {
+          "description": "Expedite back-end paradigms",
+          "quantity": 1,
+          "unit_price": 217.84,
+          "subtotal": 217.84
+        },
+        {
+          "description": "Drive ubiquitous users",
+          "quantity": 2,
+          "unit_price": 475.48,
+          "subtotal": 950.96
+        },
+        {
+          "description": "Embrace enterprise infrastructures",
+          "quantity": 5,
+          "unit_price": 213.7,
+          "subtotal": 1068.5
+        }
+      ],
+      "calculated_total": 2237.3,
+      "declared_total": 2237.3
+    }
+  },
+  {
+    "doc_id": "invoice_03",
+    "filename": "invoice_03.pdf",
+    "doc_type": "service_invoice",
+    "layout_variant": 3,
+    "is_scanned": false,
+    "expected_audit_pass": true,
+    "injected_anomalies": [],
+    "payload": {
+      "invoice_number": "NFS-2026003",
+      "issue_date": "26/11/2026",
+      "issuer_name": "da Mata",
+      "issuer_cnpj": "96.568.720/0001-27",
+      "recipient_name": "Guerra",
+      "recipient_cnpj": "22.983.639/0001-77",
+      "items": [
+        {
+          "description": "Whiteboard frictionless users",
+          "quantity": 5,
+          "unit_price": 712.79,
+          "subtotal": 3563.95
+        },
+        {
+          "description": "Drive interactive communities",
+          "quantity": 4,
+          "unit_price": 928.37,
+          "subtotal": 3713.48
+        }
+      ],
+      "calculated_total": 7277.43,
+      "declared_total": 7277.43
+    }
+  },
+  {
+    "doc_id": "invoice_04",
+    "filename": "invoice_04.pdf",
+    "doc_type": "service_invoice",
+    "layout_variant": 1,
+    "is_scanned": false,
+    "expected_audit_pass": false,
+    "injected_anomalies": [
+      "LINE_ITEMS_SUM_MISMATCH"
+    ],
+    "payload": {
+      "invoice_number": "NFS-2026004",
+      "issue_date": "26/11/2026",
+      "issuer_name": "Souza",
+      "issuer_cnpj": "58.329.500/0001-51",
+      "recipient_name": "Cassiano e Filhos",
+      "recipient_cnpj": "16.535.425/0001-35",
+      "items": [
+        {
+          "description": "Target b2b portals",
+          "quantity": 2,
+          "unit_price": 1066.64,
+          "subtotal": 2133.28
+        },
+        {
+          "description": "Enable interactive schemas",
+          "quantity": 3,
+          "unit_price": 532.9,
+          "subtotal": 1598.7
+        }
+      ],
+      "calculated_total": 3731.98,
+      "declared_total": 3981.98
+    }
+  },
+  {
+    "doc_id": "invoice_05",
+    "filename": "invoice_05.pdf",
+    "doc_type": "service_invoice",
+    "layout_variant": 2,
+    "is_scanned": false,
+    "expected_audit_pass": true,
+    "injected_anomalies": [],
+    "payload": {
+      "invoice_number": "NFS-2026005",
+      "issue_date": "2026-11-26",
+      "issuer_name": "da Rocha - ME",
+      "issuer_cnpj": "10.779.751/0001-01",
+      "recipient_name": "Porto",
+      "recipient_cnpj": "51.319.995/0001-99",
+      "items": [
+        {
+          "description": "Implement one-to-one methodologies",
+          "quantity": 3,
+          "unit_price": 309.81,
+          "subtotal": 929.43
+        },
+        {
+          "description": "Matrix real-time experiences",
+          "quantity": 4,
+          "unit_price": 302.83,
+          "subtotal": 1211.32
+        }
+      ],
+      "calculated_total": 2140.75,
+      "declared_total": 2140.75
+    }
+  },
+  {
+    "doc_id": "invoice_06",
+    "filename": "invoice_06.pdf",
+    "doc_type": "service_invoice",
+    "layout_variant": 3,
+    "is_scanned": false,
+    "expected_audit_pass": false,
+    "injected_anomalies": [
+      "INVALID_CNPJ_CHECK_DIGIT"
+    ],
+    "payload": {
+      "invoice_number": "NFS-2026006",
+      "issue_date": "26/11/2026",
+      "issuer_name": "Barros e Filhos",
+      "issuer_cnpj": "61.849.593/1034-99",
+      "recipient_name": "Azevedo",
+      "recipient_cnpj": "95.169.156/0001-07",
+      "items": [
+        {
+          "description": "Synthesize vertical initiatives",
+          "quantity": 5,
+          "unit_price": 515.94,
+          "subtotal": 2579.7
+        },
+        {
+          "description": "Re-contextualize bricks-and-clicks content",
+          "quantity": 1,
+          "unit_price": 1106.76,
+          "subtotal": 1106.76
+        },
+        {
+          "description": "Incentivize leading-edge action-items",
+          "quantity": 5,
+          "unit_price": 338.53,
+          "subtotal": 1692.65
+        }
+      ],
+      "calculated_total": 5379.11,
+      "declared_total": 5379.11
+    }
+  },
+  {
+    "doc_id": "invoice_07",
+    "filename": "invoice_07.pdf",
+    "doc_type": "service_invoice",
+    "layout_variant": 1,
+    "is_scanned": false,
+    "expected_audit_pass": false,
+    "injected_anomalies": [
+      "LINE_ITEMS_SUM_MISMATCH"
+    ],
+    "payload": {
+      "invoice_number": "NFS-2026007",
+      "issue_date": "26/11/2026",
+      "issuer_name": "Campos",
+      "issuer_cnpj": "20.055.070/0001-54",
+      "recipient_name": "Andrade Ltda.",
+      "recipient_cnpj": "02.621.954/0001-47",
+      "items": [
+        {
+          "description": "Architect 24/365 content",
+          "quantity": 2,
+          "unit_price": 1280.43,
+          "subtotal": 2560.86
+        },
+        {
+          "description": "Strategize out-of-the-box systems",
+          "quantity": 4,
+          "unit_price": 533.03,
+          "subtotal": 2132.12
+        }
+      ],
+      "calculated_total": 4692.98,
+      "declared_total": 4942.98
+    }
+  },
+  {
+    "doc_id": "invoice_08",
+    "filename": "invoice_08.pdf",
+    "doc_type": "service_invoice",
+    "layout_variant": 2,
+    "is_scanned": false,
+    "expected_audit_pass": true,
+    "injected_anomalies": [],
+    "payload": {
+      "invoice_number": "NFS-2026008",
+      "issue_date": "2026-11-26",
+      "issuer_name": "Araújo - ME",
+      "issuer_cnpj": "78.115.114/0001-74",
+      "recipient_name": "Macedo - EI",
+      "recipient_cnpj": "06.500.724/0001-80",
+      "items": [
+        {
+          "description": "Generate collaborative e-markets",
+          "quantity": 3,
+          "unit_price": 386.57,
+          "subtotal": 1159.71
+        },
+        {
+          "description": "Aggregate mission-critical platforms",
+          "quantity": 3,
+          "unit_price": 446.07,
+          "subtotal": 1338.21
+        },
+        {
+          "description": "Repurpose user-centric convergence",
+          "quantity": 3,
+          "unit_price": 1071.31,
+          "subtotal": 3213.93
+        },
+        {
+          "description": "Brand transparent bandwidth",
+          "quantity": 1,
+          "unit_price": 953.6,
+          "subtotal": 953.6
+        }
+      ],
+      "calculated_total": 6665.45,
+      "declared_total": 6665.45
+    }
+  },
+  {
+    "doc_id": "statement_01",
+    "filename": "statement_01.pdf",
+    "doc_type": "bank_statement",
+    "layout_variant": 1,
+    "is_scanned": false,
+    "expected_audit_pass": true,
+    "injected_anomalies": [],
+    "payload": {
+      "bank_name": "Banco Horizonte S.A.",
+      "account_holder": "da Rocha Cunha S/A",
+      "account_cnpj": "55.705.581/0001-59",
+      "agency": "7572",
+      "account_number": "45093-1",
+      "opening_balance": 8422.77,
+      "calculated_closing_balance": 10212.88,
+      "declared_closing_balance": 10212.88,
+      "transactions": [
+        {
+          "date": "26/11/2026",
+          "description": "TED RECEBIDA - Guerra Araújo S.A.",
+          "amount": 1543.76,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "29/11/2026",
+          "description": "PAGTO FORNECEDOR - Abreu",
+          "amount": -3167.73,
+          "use_parentheses_negative": true
+        },
+        {
+          "date": "02/12/2026",
+          "description": "PAGTO FORNECEDOR - da Luz",
+          "amount": -2239.54,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "05/12/2026",
+          "description": "TED RECEBIDA - da Paz",
+          "amount": 2228.61,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "08/12/2026",
+          "description": "TED RECEBIDA - Sampaio",
+          "amount": 825.47,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "11/12/2026",
+          "description": "TED RECEBIDA - Cassiano",
+          "amount": 2599.54,
+          "use_parentheses_negative": false
+        }
+      ]
+    }
+  },
+  {
+    "doc_id": "statement_02",
+    "filename": "statement_02.pdf",
+    "doc_type": "bank_statement",
+    "layout_variant": 2,
+    "is_scanned": false,
+    "expected_audit_pass": true,
+    "injected_anomalies": [],
+    "payload": {
+      "bank_name": "Banco Meridian Corporativo",
+      "account_holder": "Marques",
+      "account_cnpj": "37.049.902/0001-22",
+      "agency": "7543",
+      "account_number": "57447-3",
+      "opening_balance": 9219.66,
+      "calculated_closing_balance": -724.83,
+      "declared_closing_balance": -724.83,
+      "transactions": [
+        {
+          "date": "26/11/2026",
+          "description": "TED RECEBIDA - Azevedo Peixoto S/A",
+          "amount": 2138.75,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "29/11/2026",
+          "description": "PAGTO FORNECEDOR - Guerra Campos - EI",
+          "amount": -2844.82,
+          "use_parentheses_negative": true
+        },
+        {
+          "date": "02/12/2026",
+          "description": "PAGTO FORNECEDOR - Pacheco Peixoto S/A",
+          "amount": -1533.26,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "05/12/2026",
+          "description": "PAGTO FORNECEDOR - Leão e Filhos",
+          "amount": -550.06,
+          "use_parentheses_negative": true
+        },
+        {
+          "date": "08/12/2026",
+          "description": "PAGTO FORNECEDOR - da Luz",
+          "amount": -1849.01,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "11/12/2026",
+          "description": "PAGTO FORNECEDOR - Rios Silva Ltda.",
+          "amount": -2420.8,
+          "use_parentheses_negative": true
+        },
+        {
+          "date": "14/12/2026",
+          "description": "PAGTO FORNECEDOR - da Luz Gonçalves S.A.",
+          "amount": -2885.29,
+          "use_parentheses_negative": false
+        }
+      ]
+    }
+  },
+  {
+    "doc_id": "statement_03",
+    "filename": "statement_03.pdf",
+    "doc_type": "bank_statement",
+    "layout_variant": 1,
+    "is_scanned": false,
+    "expected_audit_pass": true,
+    "injected_anomalies": [],
+    "payload": {
+      "bank_name": "Banco Horizonte S.A.",
+      "account_holder": "Carvalho Ltda.",
+      "account_cnpj": "11.526.726/0001-89",
+      "agency": "9669",
+      "account_number": "42953-8",
+      "opening_balance": 24946.52,
+      "calculated_closing_balance": 24828.0,
+      "declared_closing_balance": 24828.0,
+      "transactions": [
+        {
+          "date": "26/11/2026",
+          "description": "PAGTO FORNECEDOR - Ferreira Azevedo S.A.",
+          "amount": -1640.03,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "29/11/2026",
+          "description": "TED RECEBIDA - da Paz",
+          "amount": 2772.2,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "02/12/2026",
+          "description": "TED RECEBIDA - Macedo Nogueira e Filhos",
+          "amount": 2052.53,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "05/12/2026",
+          "description": "PAGTO FORNECEDOR - Pimenta",
+          "amount": -1420.25,
+          "use_parentheses_negative": true
+        },
+        {
+          "date": "08/12/2026",
+          "description": "TED RECEBIDA - Rios - EI",
+          "amount": 1305.08,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "11/12/2026",
+          "description": "PAGTO FORNECEDOR - Ribeiro",
+          "amount": -3188.05,
+          "use_parentheses_negative": true
+        }
+      ]
+    }
+  },
+  {
+    "doc_id": "statement_04",
+    "filename": "statement_04.pdf",
+    "doc_type": "bank_statement",
+    "layout_variant": 2,
+    "is_scanned": false,
+    "expected_audit_pass": true,
+    "injected_anomalies": [],
+    "payload": {
+      "bank_name": "Banco Meridian Corporativo",
+      "account_holder": "Novaes",
+      "account_cnpj": "75.196.103/0001-78",
+      "agency": "1053",
+      "account_number": "44522-8",
+      "opening_balance": 22215.59,
+      "calculated_closing_balance": 13472.63,
+      "declared_closing_balance": 13472.63,
+      "transactions": [
+        {
+          "date": "26/11/2026",
+          "description": "PAGTO FORNECEDOR - da Cunha",
+          "amount": -2339.82,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "29/11/2026",
+          "description": "PAGTO FORNECEDOR - Borges e Filhos",
+          "amount": -2845.15,
+          "use_parentheses_negative": true
+        },
+        {
+          "date": "02/12/2026",
+          "description": "PAGTO FORNECEDOR - da Mota",
+          "amount": -2487.28,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "05/12/2026",
+          "description": "PAGTO FORNECEDOR - Abreu Ltda.",
+          "amount": -463.58,
+          "use_parentheses_negative": true
+        },
+        {
+          "date": "08/12/2026",
+          "description": "PAGTO FORNECEDOR - Porto da Luz S.A.",
+          "amount": -607.13,
+          "use_parentheses_negative": false
+        }
+      ]
+    }
+  },
+  {
+    "doc_id": "statement_05",
+    "filename": "statement_05.pdf",
+    "doc_type": "bank_statement",
+    "layout_variant": 1,
+    "is_scanned": false,
+    "expected_audit_pass": false,
+    "injected_anomalies": [
+      "CLOSING_BALANCE_MISMATCH"
+    ],
+    "payload": {
+      "bank_name": "Banco Horizonte S.A.",
+      "account_holder": "da Costa Castro S.A.",
+      "account_cnpj": "80.739.888/0001-18",
+      "agency": "6310",
+      "account_number": "74042-0",
+      "opening_balance": 20239.24,
+      "calculated_closing_balance": 16939.5,
+      "declared_closing_balance": 16529.0,
+      "transactions": [
+        {
+          "date": "26/11/2026",
+          "description": "PAGTO FORNECEDOR - Cardoso",
+          "amount": -1039.21,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "29/11/2026",
+          "description": "PAGTO FORNECEDOR - das Neves Ltda.",
+          "amount": -1683.6,
+          "use_parentheses_negative": true
+        },
+        {
+          "date": "02/12/2026",
+          "description": "TED RECEBIDA - Fogaça S.A.",
+          "amount": 590.74,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "05/12/2026",
+          "description": "TED RECEBIDA - Rios Caldeira Ltda.",
+          "amount": 1781.29,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "08/12/2026",
+          "description": "PAGTO FORNECEDOR - Pinto",
+          "amount": -2948.96,
+          "use_parentheses_negative": false
+        }
+      ]
+    }
+  },
+  {
+    "doc_id": "statement_06",
+    "filename": "statement_06.pdf",
+    "doc_type": "bank_statement",
+    "layout_variant": 2,
+    "is_scanned": false,
+    "expected_audit_pass": true,
+    "injected_anomalies": [],
+    "payload": {
+      "bank_name": "Banco Meridian Corporativo",
+      "account_holder": "Ramos",
+      "account_cnpj": "56.830.825/0001-98",
+      "agency": "9645",
+      "account_number": "89507-6",
+      "opening_balance": 7237.35,
+      "calculated_closing_balance": 5999.24,
+      "declared_closing_balance": 5999.24,
+      "transactions": [
+        {
+          "date": "26/11/2026",
+          "description": "PAGTO FORNECEDOR - Viana Sampaio S/A",
+          "amount": -857.51,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "29/11/2026",
+          "description": "TED RECEBIDA - Andrade",
+          "amount": 2824.27,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "02/12/2026",
+          "description": "TED RECEBIDA - Câmara",
+          "amount": 383.81,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "05/12/2026",
+          "description": "PAGTO FORNECEDOR - Marques Ferreira Ltda.",
+          "amount": -2633.35,
+          "use_parentheses_negative": true
+        },
+        {
+          "date": "08/12/2026",
+          "description": "PAGTO FORNECEDOR - Câmara Alves e Filhos",
+          "amount": -2478.77,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "11/12/2026",
+          "description": "TED RECEBIDA - Guerra Farias Ltda.",
+          "amount": 2152.03,
+          "use_parentheses_negative": false
+        },
+        {
+          "date": "14/12/2026",
+          "description": "PAGTO FORNECEDOR - Vargas Ltda.",
+          "amount": -628.59,
+          "use_parentheses_negative": false
+        }
+      ]
+    }
+  },
+  {
+    "doc_id": "receipt_scan_01",
+    "filename": "receipt_scan_01.pdf",
+    "doc_type": "scanned_receipt",
+    "layout_variant": 1,
+    "is_scanned": true,
+    "expected_audit_pass": true,
+    "injected_anomalies": [],
+    "payload": {
+      "receipt_number": "REC-9001",
+      "issue_date": "26/11/2026",
+      "payer_name": "Caldeira - EI",
+      "payer_cnpj": "47.365.352/0001-04",
+      "payee_name": "Sra. Agatha Moreira",
+      "payee_cpf": "957.763.063-45",
+      "service_description": "Consultoria tecnica - harness 24/7 content",
+      "declared_total": 948.1
+    }
+  },
+  {
+    "doc_id": "receipt_scan_02",
+    "filename": "receipt_scan_02.pdf",
+    "doc_type": "scanned_receipt",
+    "layout_variant": 1,
+    "is_scanned": true,
+    "expected_audit_pass": true,
+    "injected_anomalies": [],
+    "payload": {
+      "receipt_number": "REC-9002",
+      "issue_date": "26/11/2026",
+      "payer_name": "Rios",
+      "payer_cnpj": "44.214.969/0001-30",
+      "payee_name": "Liz Guerra",
+      "payee_cpf": "502.456.442-10",
+      "service_description": "Consultoria tecnica - syndicate frictionless web services",
+      "declared_total": 916.38
+    }
+  },
+  {
+    "doc_id": "receipt_scan_03",
+    "filename": "receipt_scan_03.pdf",
+    "doc_type": "scanned_receipt",
+    "layout_variant": 1,
+    "is_scanned": true,
+    "expected_audit_pass": true,
+    "injected_anomalies": [],
+    "payload": {
+      "receipt_number": "REC-9003",
+      "issue_date": "26/11/2026",
+      "payer_name": "Moraes",
+      "payer_cnpj": "66.092.381/0001-94",
+      "payee_name": "Joaquim Melo",
+      "payee_cpf": "674.857.331-92",
+      "service_description": "Consultoria tecnica - scale clicks-and-mortar platforms",
+      "declared_total": 760.96
+    }
+  },
+  {
+    "doc_id": "receipt_scan_04",
+    "filename": "receipt_scan_04.pdf",
+    "doc_type": "scanned_receipt",
+    "layout_variant": 1,
+    "is_scanned": true,
+    "expected_audit_pass": true,
+    "injected_anomalies": [],
+    "payload": {
+      "receipt_number": "REC-9004",
+      "issue_date": "26/11/2026",
+      "payer_name": "Cavalcanti Sampaio - EI",
+      "payer_cnpj": "45.911.455/0001-05",
+      "payee_name": "Dr. Thiago Lima",
+      "payee_cpf": "858.742.267-70",
+      "service_description": "Consultoria tecnica - mesh holistic functionalities",
+      "declared_total": 702.43
+    }
+  }
+]
