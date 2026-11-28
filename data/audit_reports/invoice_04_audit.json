@@ -1,0 +1,19 @@
+{
+  "doc_id": "invoice_04",
+  "source_filename": "invoice_04.pdf",
+  "doc_type": "service_invoice",
+  "status": "FAIL",
+  "finding_count": 1,
+  "findings": [
+    {
+      "rule_code": "INVOICE_TOTAL_MISMATCH",
+      "severity": "CRITICAL",
+      "page_number": 1,
+      "field_path": "extracted_data.declared_total",
+      "expected_value": "3731.98",
+      "actual_value": "3981.98",
+      "discrepancy": "+250.00",
+      "message": "Invoice NFS-2026004 total mismatch on page 1: sum of line subtotals is 3731.98, but declared_total is 3981.98 (diff +250.00)."
+    }
+  ]
+}

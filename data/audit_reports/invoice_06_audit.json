@@ -1,0 +1,19 @@
+{
+  "doc_id": "invoice_06",
+  "source_filename": "invoice_06.pdf",
+  "doc_type": "service_invoice",
+  "status": "FAIL",
+  "finding_count": 1,
+  "findings": [
+    {
+      "rule_code": "INVALID_ISSUER_CNPJ",
+      "severity": "HIGH",
+      "page_number": 1,
+      "field_path": "extracted_data.issuer_cnpj",
+      "expected_value": "Valid 14-digit Modulo-11 CNPJ",
+      "actual_value": "61.849.593/1034-99",
+      "discrepancy": null,
+      "message": "Issuer CNPJ check failed on page 1: CNPJ '61.849.593/1034-99' failed first check digit (expected 7, got 9)."
+    }
+  ]
+}
