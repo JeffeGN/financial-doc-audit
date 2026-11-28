@@ -1,0 +1,55 @@
+{
+  "doc_id": "statement_01",
+  "source_filename": "statement_01.pdf",
+  "doc_type": "bank_statement",
+  "model_used": "gemini-3.8-flash",
+  "extracted_data": {
+    "doc_type": "bank_statement",
+    "bank_name": "Banco Horizonte S.A.",
+    "account_holder": "da Rocha Cunha S/A",
+    "account_cnpj": "55.705.581/0001-59",
+    "agency": "7572",
+    "account_number": "45093-1",
+    "opening_balance": 8422.77,
+    "declared_closing_balance": 10212.88,
+    "transactions": [
+      {
+        "date": "2026-11-26",
+        "description": "TED RECEBIDA - Guerra Araújo S.A.",
+        "amount": 1543.76,
+        "page_number": 1
+      },
+      {
+        "date": "2026-11-29",
+        "description": "PAGTO FORNECEDOR - Abreu",
+        "amount": -3167.73,
+        "page_number": 1
+      },
+      {
+        "date": "2026-12-02",
+        "description": "PAGTO FORNECEDOR - da Luz",
+        "amount": -2239.54,
+        "page_number": 1
+      },
+      {
+        "date": "2026-12-05",
+        "description": "TED RECEBIDA - da Paz",
+        "amount": 2228.61,
+        "page_number": 1
+      },
+      {
+        "date": "2026-12-08",
+        "description": "TED RECEBIDA - Sampaio",
+        "amount": 825.47,
+        "page_number": 1
+      },
+      {
+        "date": "2026-12-11",
+        "description": "TED RECEBIDA - Cassiano",
+        "amount": 2599.54,
+        "page_number": 1
+      }
+    ],
+    "page_number": 1
+  }
+}

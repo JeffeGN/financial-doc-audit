@@ -1,0 +1,61 @@
+{
+  "doc_id": "statement_02",
+  "source_filename": "statement_02.pdf",
+  "doc_type": "bank_statement",
+  "model_used": "gemini-3.8-flash",
+  "extracted_data": {
+    "doc_type": "bank_statement",
+    "bank_name": "Banco Meridian Corporativo",
+    "account_holder": "Marques",
+    "account_cnpj": "37.049.902/0001-22",
+    "agency": "7543",
+    "account_number": "57447-3",
+    "opening_balance": 9219.66,
+    "declared_closing_balance": -724.83,
+    "transactions": [
+      {
+        "date": "2026-11-26",
+        "description": "TED RECEBIDA - Azevedo Peixoto S/A",
+        "amount": 2138.75,
+        "page_number": 1
+      },
+      {
+        "date": "2026-11-29",
+        "description": "PAGTO FORNECEDOR - Guerra Campos - EI",
+        "amount": -2844.82,
+        "page_number": 1
+      },
+      {
+        "date": "2026-12-02",
+        "description": "PAGTO FORNECEDOR - Pacheco Peixoto S/A",
+        "amount": -1533.26,
+        "page_number": 1
+      },
+      {
+        "date": "2026-12-05",
+        "description": "PAGTO FORNECEDOR - Leão e Filhos",
+        "amount": -550.06,
+        "page_number": 1
+      },
+      {
+        "date": "2026-12-08",
+        "description": "PAGTO FORNECEDOR - da Luz",
+        "amount": -1849.01,
+        "page_number": 1
+      },
+      {
+        "date": "2026-12-11",
+        "description": "PAGTO FORNECEDOR - Rios Silva Ltda.",
+        "amount": -2420.8,
+        "page_number": 1
+      },
+      {
+        "date": "2026-12-14",
+        "description": "PAGTO FORNECEDOR - da Luz Gonçalves S.A.",
+        "amount": -2885.29,
+        "page_number": 1
+      }
+    ],
+    "page_number": 1
+  }
+}

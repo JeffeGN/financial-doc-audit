@@ -1,0 +1,18 @@
+{
+  "doc_id": "receipt_scan_02",
+  "source_filename": "receipt_scan_02.pdf",
+  "doc_type": "scanned_receipt",
+  "model_used": "gemini-3.8-flash",
+  "extracted_data": {
+    "doc_type": "scanned_receipt",
+    "receipt_number": "REC-9002",
+    "issue_date": "2026-11-26",
+    "payer_name": "Rios",
+    "payer_cnpj": "44.214.969/0001-30",
+    "payee_name": "Liz Guerra",
+    "payee_cpf": "502.456.442-10",
+    "service_description": "Consultoria tecnica - syndicate frictionless web services",
+    "declared_total": 916.38,
+    "page_number": 1
+  }
+}

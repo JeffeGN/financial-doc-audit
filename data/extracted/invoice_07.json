@@ -1,0 +1,33 @@
+{
+  "doc_id": "invoice_07",
+  "source_filename": "invoice_07.pdf",
+  "doc_type": "service_invoice",
+  "model_used": "gemini-3.8-flash",
+  "extracted_data": {
+    "doc_type": "service_invoice",
+    "invoice_number": "NFS-2026007",
+    "issue_date": "2026-11-26",
+    "issuer_name": "Campos",
+    "issuer_cnpj": "20.055.070/0001-54",
+    "recipient_name": "Andrade Ltda.",
+    "recipient_cnpj": "02.621.954/0001-47",
+    "items": [
+      {
+        "description": "Architect 24/365 content",
+        "quantity": 2,
+        "unit_price": 1280.43,
+        "subtotal": 2560.86,
+        "page_number": 1
+      },
+      {
+        "description": "Strategize out-of-the-box systems",
+        "quantity": 4,
+        "unit_price": 533.03,
+        "subtotal": 2132.12,
+        "page_number": 1
+      }
+    ],
+    "declared_total": 4942.98,
+    "page_number": 1
+  }
+}

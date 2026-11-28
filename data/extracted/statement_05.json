@@ -1,0 +1,49 @@
+{
+  "doc_id": "statement_05",
+  "source_filename": "statement_05.pdf",
+  "doc_type": "bank_statement",
+  "model_used": "gemini-3.6-flash",
+  "extracted_data": {
+    "doc_type": "bank_statement",
+    "bank_name": "Banco Horizonte S.A.",
+    "account_holder": "da Costa Castro S.A.",
+    "account_cnpj": "80.739.888/0001-18",
+    "agency": "6310",
+    "account_number": "74042-0",
+    "opening_balance": 20239.24,
+    "declared_closing_balance": 16529.0,
+    "transactions": [
+      {
+        "date": "2026-11-26",
+        "description": "PAGTO FORNECEDOR - Cardoso",
+        "amount": -1039.21,
+        "page_number": 1
+      },
+      {
+        "date": "2026-11-29",
+        "description": "PAGTO FORNECEDOR - das Neves Ltda.",
+        "amount": -1683.6,
+        "page_number": 1
+      },
+      {
+        "date": "2026-12-02",
+        "description": "TED RECEBIDA - Fogaça S.A.",
+        "amount": 590.74,
+        "page_number": 1
+      },
+      {
+        "date": "2026-12-05",
+        "description": "TED RECEBIDA - Rios Caldeira Ltda.",
+        "amount": 1781.29,
+        "page_number": 1
+      },
+      {
+        "date": "2026-12-08",
+        "description": "PAGTO FORNECEDOR - Pinto",
+        "amount": -2948.96,
+        "page_number": 1
+      }
+    ],
+    "page_number": 1
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "doc_id": "invoice_01",
+  "source_filename": "invoice_01.pdf",
+  "doc_type": "service_invoice",
+  "model_used": "gemini-3.8-flash",
+  "extracted_data": {
+    "doc_type": "service_invoice",
+    "invoice_number": "NFS-2026001",
+    "issue_date": "2026-11-26",
+    "issuer_name": "Alves S/A",
+    "issuer_cnpj": "25.016.525/0001-46",
+    "recipient_name": "Teixeira S.A.",
+    "recipient_cnpj": "63.193.008/0001-31",
+    "items": [
+      {
+        "description": "Whiteboard one-to-one web-readiness",
+        "quantity": 1,
+        "unit_price": 211.76,
+        "subtotal": 211.76,
+        "page_number": 1
+      },
+      {
+        "description": "Extend efficient action-items",
+        "quantity": 3,
+        "unit_price": 491.01,
+        "subtotal": 1473.03,
+        "page_number": 1
+      },
+      {
+        "description": "Enhance global platforms",
+        "quantity": 2,
+        "unit_price": 1115.32,
+        "subtotal": 2230.64,
+        "page_number": 1
+      },
+      {
+        "description": "Innovate e-business applications",
+        "quantity": 5,
+        "unit_price": 290.41,
+        "subtotal": 1452.05,
+        "page_number": 1
+      }
+    ],
+    "declared_total": 5367.48,
+    "page_number": 1
+  }
+}
