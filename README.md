@@ -17,6 +17,18 @@ Fluxos de auditoria financeira perdem confiabilidade quando modelos de linguagem
 4. **Motor de Consulta RAG Fundamentado (`src/rag`):** Constrói um banco vetorial local em NumPy com similaridade de cosseno sobre os trechos auditados e emite pareceres em linguagem natural com citações clicáveis de arquivo e página.
 5. **Interface Web Bilíngue e API REST (`src/api`):** Servidor FastAPI com progresso em tempo real via Server-Sent Events (SSE), configuração da chave de API pela interface, visualização direta de PDFs na página citada (`#page=N`) e alternância instantânea entre Português e Inglês.
 
+### Stack Tecnológica e Decisões de Arquitetura
+
+| Tecnologia | Papel no Projeto | Motivo da Escolha |
+| :--- | :--- | :--- |
+| **Python 3.14 & `Decimal`** | Linguagem principal e aritmética financeira | Evita erros de arredondamento binário inerentes ao tipo `float`, garantindo precisão contábil exata na soma de itens e na conciliação de extratos, além de executar a validação Módulo 11 de CNPJ e CPF de forma 100% determinística. |
+| **Google Gemini SDK (`google-genai`)** | Extração multimodal de PDFs, embeddings e geração de vereditos | SDK oficial e atual da Google que permite enviar PDFs diretamente como bytes multimodais, forçar saída JSON estruturada com baixa latência (`thinking` desativado), resolver modelos dinamicamente e gerar vetores semânticos sem depender de bibliotecas OCR externas frágeis. |
+| **Pydantic v2** | Validação de esquemas e contratos de dados | Garante tipagem estrita tanto nas respostas estruturadas extraídas pelo Gemini quanto nos relatórios individuais, no relatório consolidado de auditoria e nas requisições da API REST. |
+| **FastAPI & Uvicorn** | Servidor web assíncrono e API REST | Entrega alta performance assíncrona, validação automática de parâmetros, documentação interativa OpenAPI (`/docs`) nativa e suporte direto a **Server-Sent Events (SSE)** para transmitir o progresso em tempo real sem a complexidade de WebSockets. |
+| **NumPy (`LocalNumpyVectorStore`)** | Banco vetorial local e cálculo de similaridade | Implementa busca vetorial por similaridade de cosseno sobre matrizes `.npy` e metadados JSON localmente, eliminando a necessidade de subir bancos vetoriais externos pesados (como Qdrant ou Milvus) e mantendo o projeto leve e portátil. |
+| **HTML5, CSS3 & Vanilla JS (SSE)** | Interface web bilíngue de página única (`index.html`) | Elimina etapas de build (`npm`/`webpack`), reduz o tempo de carregamento a zero e permite alternância instantânea entre Português e Inglês via `localStorage`, além de abrir PDFs diretamente na página citada (`#page=N`). |
+| **Biblioteca Padrão Python (`venv`, `hashlib`, `logging`)** | Inicializador automático (`run.py`) e observabilidade | Permite que o `run.py` crie o ambiente virtual e instale pacotes antes mesmo de existir qualquer dependência externa, usando cache SHA-256 do `requirements.txt` e logs estruturados no padrão ISO 8601 (`src/logger.py`). |
+
 ### Estrutura do Projeto
 
 ```text
@@ -33,12 +45,16 @@ financial-doc-audit/
 │   │   └── static/
 │   │       └── index.html # Interface web bilíngue de página única
 │   ├── auditor/
-│   │   ├── auditor.py     # Regras matemáticas Decimal e validadores Módulo 11 (CNPJ/CPF)
+│   │   ├── auditor.py     # Regras matemáticas Decimal e relatório consolidado
+│   │   ├── validators.py  # Validadores Módulo 11 de CNPJ e CPF
 │   │   └── run_audit.py   # Executor da auditoria em lote e cálculo de métricas
 │   ├── extraction/
 │   │   ├── extractor.py   # Cliente multimodal Gemini e extração em lotes
+│   │   ├── schemas.py     # Modelos Pydantic para extração estruturada
 │   │   └── run_extraction.py
 │   ├── generator/
+│   │   ├── builders.py    # Construtores de cenários válidos e anômalos
+│   │   ├── renderers.py   # Renderização dos PDFs e simulação de ruído/inclinação
 │   │   └── run_generator.py
 │   ├── rag/
 │   │   ├── chunker.py     # Construtor de trechos por página com status de auditoria
@@ -46,7 +62,9 @@ financial-doc-audit/
 │   │   ├── qa_engine.py   # Motor de perguntas e respostas com citação de página
 │   │   └── run_rag.py
 │   └── logger.py          # Logging estruturado no padrão ISO 8601
-├── tests/                 # Testes automatizados da API e do auditor
+├── tests/
+│   ├── test_auditor.py    # Testes unitários das regras matemáticas e Módulo 11
+│   └── tests_api.py       # Testes dos endpoints da API
 ├── .env.example           # Modelo de variáveis de ambiente
 ├── LICENSE                # Licença MIT
 ├── README.md              # Documentação bilíngue (Inglês + Português expansível)
@@ -123,6 +141,18 @@ Financial auditing workflows lose reliability when Large Language Models are ask
 4. **Grounded RAG Q&A Engine (`src/rag`):** Builds a local NumPy cosine-similarity vector store over audited document chunks and generates natural-language verdicts and answers with clickable page-level PDF citations.
 5. **Interactive Bilingual Web UI & REST API (`src/api`):** FastAPI server featuring real-time Server-Sent Events (SSE) progress streaming, in-browser API key management, inline PDF page navigation (`#page=N`), and a live EN / PT-BR interface toggle.
 
+## Tech Stack & Architectural Decisions
+
+| Technology | Role in the Project | Why It Was Chosen |
+| :--- | :--- | :--- |
+| **Python 3.14 & `Decimal`** | Core runtime and financial arithmetic | Eliminates binary floating-point rounding inaccuracies (`float`), ensuring exact accounting precision for line-item sums and ledger reconciliation alongside 100% deterministic Modulo-11 CNPJ/CPF validation. |
+| **Google Gemini SDK (`google-genai`)** | Multimodal PDF extraction, embeddings, and verdict generation | Official current Google SDK enabling direct PDF byte ingestion, strict JSON schema output with low latency (`thinking` disabled), dynamic model resolution, and semantic embeddings without fragile external OCR pipelines. |
+| **Pydantic v2** | Schema enforcement and data contracts | Guarantees strict type safety across Gemini's structured JSON extractions, per-document and consolidated audit reports, and REST API request/response payloads. |
+| **FastAPI & Uvicorn** | Async web server and REST API | Delivers high-throughput asynchronous execution, automatic request validation, built-in OpenAPI (`/docs`) documentation, and native **Server-Sent Events (SSE)** for real-time progress streaming without WebSocket overhead. |
+| **NumPy (`LocalNumpyVectorStore`)** | Local vector index and similarity search | Computes exact cosine similarity over local `.npy` matrices and JSON metadata, removing the operational overhead of external vector databases (such as Qdrant or Milvus) while keeping the repository self-contained and portable. |
+| **HTML5, CSS3 & Vanilla JS (SSE)** | Single-page bilingual frontend (`index.html`) | Avoids frontend build toolchains (`npm`/`webpack`), provides instant zero-latency client-side EN / PT-BR switching via `localStorage`, and opens PDFs directly at the cited page (`#page=N`). |
+| **Python Standard Library (`venv`, `hashlib`, `logging`)** | One-click launcher (`run.py`) and observability | Allows `run.py` to bootstrap `.venv` and install packages before any third-party libraries exist, leveraging SHA-256 `requirements.txt` caching and ISO 8601 structured logging (`src/logger.py`). |
+
 ## Project Structure
 
 ```text
@@ -139,12 +169,16 @@ financial-doc-audit/
 │   │   └── static/
 │   │       └── index.html # Bilingual single-page web interface
 │   ├── auditor/
-│   │   ├── auditor.py     # Decimal math rules & Modulo-11 CNPJ/CPF validators
+│   │   ├── auditor.py     # Decimal math rules & consolidated audit report
+│   │   ├── validators.py  # Modulo-11 CNPJ and CPF check-digit validators
 │   │   └── run_audit.py   # Batch audit runner and ground-truth benchmarking
 │   ├── extraction/
 │   │   ├── extractor.py   # Gemini multimodal client and batch extractor
+│   │   ├── schemas.py     # Pydantic schemas for structured extraction
 │   │   └── run_extraction.py
 │   ├── generator/
+│   │   ├── builders.py    # Valid and anomalous financial document builders
+│   │   ├── renderers.py   # PDF rendering and simulated scan noise/skew
 │   │   └── run_generator.py
 │   ├── rag/
 │   │   ├── chunker.py     # Page-aware chunk builder with audit status metadata
@@ -152,7 +186,9 @@ financial-doc-audit/
 │   │   ├── qa_engine.py   # Grounded Q&A engine with page citations
 │   │   └── run_rag.py
 │   └── logger.py          # ISO 8601 structured logging
-├── tests/                 # Automated API and auditor tests
+├── tests/
+│   ├── test_auditor.py    # Unit tests for math rules and Modulo-11 validators
+│   └── tests_api.py       # REST API endpoint tests
 ├── .env.example           # Environment variable template
 ├── LICENSE                # MIT License
 ├── README.md              # Bilingual documentation (English + expandable Portuguese)
