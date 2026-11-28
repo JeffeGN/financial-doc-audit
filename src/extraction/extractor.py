@@ -1,13 +1,17 @@
 import re
+import threading
 import time
 from pathlib import Path
+from typing import Any
 from google import genai
 from google.genai import errors, types
 from src.extraction.schemas import (
     BankStatementSchema,
     BatchBankStatementResponse,
+    BatchMixedDocumentResponse,
     BatchScannedReceiptResponse,
     BatchServiceInvoiceResponse,
+    DocumentFamily,
     ScannedReceiptSchema,
     ServiceInvoiceSchema,
 )
@@ -16,6 +20,11 @@ from src.logger import get_logger
 logger = get_logger("extractor")
 
 DEFAULT_MODEL_ALIAS = "gemini-flash-latest"
+DEFAULT_MAX_PAGES_PER_BATCH = 20
+DEFAULT_TIMEOUT_SECONDS = 45.0
+
+_MODEL_CACHE_LOCK = threading.Lock()
+_CACHED_WORKING_MODEL: str | None = None
 
 EXCLUDED_MODEL_KEYWORDS = (
     "embedding",
@@ -32,8 +41,8 @@ EXCLUDED_MODEL_KEYWORDS = (
 
 BATCH_EXTRACTION_PROMPT = (
     "You are a precision financial document extraction engine. "
-    "You are receiving multiple Brazilian financial PDFs in a single batch. Each PDF is preceded by a "
-    "header marker formatted as '--- DOCUMENT FILE: <filename> ---'. "
+    "You are receiving multiple Brazilian financial PDFs of the same document category. "
+    "Each PDF is preceded by a header marker formatted as '--- DOCUMENT FILE: <filename> ---'. "
     "Extract the structured fields for EVERY attached PDF into the 'documents' list, preserving the exact "
     "'source_filename' from its header marker. "
     "Rules: "
@@ -46,9 +55,48 @@ BATCH_EXTRACTION_PROMPT = (
 )
 
 BatchResponseT = (
-    BatchServiceInvoiceResponse | BatchBankStatementResponse | BatchScannedReceiptResponse
+    BatchMixedDocumentResponse
+    | BatchServiceInvoiceResponse
+    | BatchBankStatementResponse
+    | BatchScannedReceiptResponse
 )
 DocumentPayloadT = ServiceInvoiceSchema | BankStatementSchema | ScannedReceiptSchema
+
+FAMILY_BATCH_SCHEMAS: dict[DocumentFamily, type[BatchResponseT]] = {
+    "service_invoice": BatchServiceInvoiceResponse,
+    "bank_statement": BatchBankStatementResponse,
+    "scanned_receipt": BatchScannedReceiptResponse,
+}
+
+
+def get_preferred_extraction_model(configured_model: str = DEFAULT_MODEL_ALIAS) -> str:
+    """Return the cached healthy model if discovered in this session, else the configured alias."""
+    with _MODEL_CACHE_LOCK:
+        if _CACHED_WORKING_MODEL:
+            return _CACHED_WORKING_MODEL
+    return configured_model.removeprefix("models/")
+
+
+def set_cached_working_model(model_name: str) -> None:
+    """Memorize a responsive Gemini model in session memory to skip future 404 probes."""
+    clean = model_name.removeprefix("models/")
+    with _MODEL_CACHE_LOCK:
+        global _CACHED_WORKING_MODEL
+        _CACHED_WORKING_MODEL = clean
+
+
+def create_gemini_client(
+    api_key: str,
+    timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
+) -> genai.Client:
+    """Instantiate a Gemini SDK client with a strict per-request HTTP timeout."""
+    if not 5.0 <= timeout_seconds <= 180.0:
+        raise ValueError(f"timeout_seconds must be between 5.0 and 180.0, got {timeout_seconds}")
+    timeout_ms = int(timeout_seconds * 1000)
+    return genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=timeout_ms),
+    )
 
 
 def count_pdf_pages(pdf_path: Path) -> int:
@@ -60,44 +108,55 @@ def count_pdf_pages(pdf_path: Path) -> int:
 
 def classify_document_family(
     pdf_path: Path,
-) -> tuple[str, type[BatchResponseT]]:
-    """Return the document family key and corresponding batch Pydantic schema."""
+) -> tuple[DocumentFamily, type[DocumentPayloadT]]:
+    """Return the document family key and expected payload schema from filename prefix."""
     stem = pdf_path.stem.lower()
     if stem.startswith("invoice_"):
-        return ("service_invoice", BatchServiceInvoiceResponse)
+        return ("service_invoice", ServiceInvoiceSchema)
     if stem.startswith("statement_"):
-        return ("bank_statement", BatchBankStatementResponse)
+        return ("bank_statement", BankStatementSchema)
     if stem.startswith("receipt_scan_"):
-        return ("scanned_receipt", BatchScannedReceiptResponse)
+        return ("scanned_receipt", ScannedReceiptSchema)
     raise ValueError(f"Unsupported document naming pattern: {pdf_path.name}")
+
+
+def _natural_sort_key(path: Path) -> list[int | str]:
+    """Sort filenames naturally so invoice_2 precedes invoice_10."""
+    return [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", path.name)]
 
 
 def build_page_budget_batches(
     pdf_paths: list[Path],
-    max_pages_per_batch: int = 15,
-) -> list[tuple[str, type[BatchResponseT], list[Path], int]]:
-    """Group PDFs by document family while respecting a maximum page budget per request."""
+    max_pages_per_batch: int = DEFAULT_MAX_PAGES_PER_BATCH,
+) -> list[tuple[DocumentFamily, type[BatchResponseT], list[Path], int]]:
+    """Group PDFs by document family into specialized batches bounded by max_pages_per_batch."""
     if not 1 <= max_pages_per_batch <= 100:
         raise ValueError(
             f"max_pages_per_batch must be between 1 and 100, got {max_pages_per_batch}"
         )
 
-    grouped_by_family: dict[str, tuple[type[BatchResponseT], list[tuple[Path, int]]]] = {}
-    for pdf_path in sorted(pdf_paths):
-        family_key, batch_schema = classify_document_family(pdf_path)
-        pages = count_pdf_pages(pdf_path)
-        if family_key not in grouped_by_family:
-            grouped_by_family[family_key] = (batch_schema, [])
-        grouped_by_family[family_key][1].append((pdf_path, pages))
+    grouped: dict[DocumentFamily, list[tuple[Path, int]]] = {
+        "service_invoice": [],
+        "bank_statement": [],
+        "scanned_receipt": [],
+    }
 
-    batches: list[tuple[str, type[BatchResponseT], list[Path], int]] = []
-    for family_key, (batch_schema, items_with_pages) in grouped_by_family.items():
+    for pdf_path in sorted(pdf_paths, key=_natural_sort_key):
+        family, _ = classify_document_family(pdf_path)
+        pages = count_pdf_pages(pdf_path)
+        grouped[family].append((pdf_path, pages))
+
+    batches: list[tuple[DocumentFamily, type[BatchResponseT], list[Path], int]] = []
+    for family, items in grouped.items():
+        if not items:
+            continue
+        batch_schema_cls = FAMILY_BATCH_SCHEMAS[family]
         current_files: list[Path] = []
         current_pages = 0
 
-        for pdf_path, pages in items_with_pages:
+        for pdf_path, pages in items:
             if current_files and (current_pages + pages > max_pages_per_batch):
-                batches.append((family_key, batch_schema, current_files, current_pages))
+                batches.append((family, batch_schema_cls, current_files, current_pages))
                 current_files = []
                 current_pages = 0
 
@@ -105,7 +164,7 @@ def build_page_budget_batches(
             current_pages += pages
 
         if current_files:
-            batches.append((family_key, batch_schema, current_files, current_pages))
+            batches.append((family, batch_schema_cls, current_files, current_pages))
 
     return batches
 
@@ -174,18 +233,27 @@ def _is_daily_quota_error(api_err: errors.APIError) -> bool:
     return any(indicator in full_error_text for indicator in daily_indicators)
 
 
+def _is_timeout_exception(exc: Exception) -> bool:
+    """Check whether an exception represents an HTTP or socket read timeout."""
+    name = type(exc).__name__.lower()
+    msg = str(exc).lower()
+    return "timeout" in name or "timed out" in msg or "deadline" in msg
+
+
 def extract_document_batch(
     client: genai.Client,
     pdf_paths: list[Path],
     batch_schema_cls: type[BatchResponseT],
     model_name: str = DEFAULT_MODEL_ALIAS,
     blocked_models: set[str] | None = None,
+    state_lock: threading.Lock | None = None,
+    disable_thinking: bool = True,
     temperature: float = 0.0,
     max_retries: int = 3,
-    base_retry_delay: float = 5.0,
-    max_model_switches: int = 5,
-) -> tuple[dict[str, DocumentPayloadT], str, set[str]]:
-    """Extract structured data for a batch of PDFs in one multimodal request."""
+    base_retry_delay: float = 3.0,
+    max_model_switches: int = 6,
+) -> tuple[dict[str, DocumentPayloadT], str]:
+    """Extract structured data for a homogeneous PDF batch with zero-thinking latency optimization."""
     if not pdf_paths:
         raise ValueError("pdf_paths cannot be empty.")
     if not 0.0 <= temperature <= 2.0:
@@ -205,22 +273,49 @@ def extract_document_batch(
         contents.append(types.Part.from_bytes(data=pdf_path.read_bytes(), mime_type="application/pdf"))
     contents.append(BATCH_EXTRACTION_PROMPT)
 
-    config = types.GenerateContentConfig(
-        temperature=temperature,
-        response_mime_type="application/json",
-        response_schema=batch_schema_cls,
-    )
-
-    blocked = set(blocked_models or set())
-    active_model = model_name.removeprefix("models/")
+    shared_blocked = blocked_models if blocked_models is not None else set()
+    active_model = get_preferred_extraction_model(model_name)
+    use_zero_thinking = disable_thinking
     attempt = 1
     model_switches = 0
 
+    def _switch_model(reason: str) -> str:
+        nonlocal active_model, model_switches, attempt
+        if state_lock:
+            with state_lock:
+                shared_blocked.add(active_model)
+                next_model = discover_next_available_model(
+                    client=client, blocked_models=shared_blocked
+                )
+        else:
+            shared_blocked.add(active_model)
+            next_model = discover_next_available_model(
+                client=client, blocked_models=shared_blocked
+            )
+        logger.warning(
+            f"[EXCEPT] Model '{active_model}' unavailable ({reason}). "
+            f"Switched to '{next_model}'."
+        )
+        active_model = next_model
+        model_switches += 1
+        attempt = 1
+        return next_model
+
     while attempt <= max_retries:
         try:
+            config_kwargs: dict[str, Any] = {
+                "temperature": temperature,
+                "response_mime_type": "application/json",
+                "response_schema": batch_schema_cls,
+            }
+            if use_zero_thinking:
+                config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
+
+            config = types.GenerateContentConfig(**config_kwargs)
+
             logger.debug(
                 f"[DEBUG] Sending batch of {len(pdf_paths)} PDF(s) to '{active_model}' "
-                f"(attempt {attempt}/{max_retries})."
+                f"(zero_thinking={use_zero_thinking}, attempt {attempt}/{max_retries})."
             )
             response = client.models.generate_content(
                 model=active_model,
@@ -247,23 +342,33 @@ def extract_document_batch(
                     f"Model '{active_model}' omitted files from batch output: {missing_files}"
                 )
 
-            return extracted_map, active_model, blocked
+            set_cached_working_model(active_model)
+            return extracted_map, active_model
 
         except errors.APIError as api_err:
-            daily_quota_hit = _is_daily_quota_error(api_err)
-            if (api_err.code == 404 or daily_quota_hit) and model_switches < max_model_switches:
-                reason = "404 NOT_FOUND" if api_err.code == 404 else "429 DAILY QUOTA EXHAUSTED"
-                logger.warning(
-                    f"[EXCEPT] Model '{active_model}' unavailable ({reason}). "
-                    "Discovering next active model..."
-                )
-                blocked.add(active_model)
-                active_model = discover_next_available_model(client=client, blocked_models=blocked)
-                model_switches += 1
-                attempt = 1
+            if (
+                api_err.code == 400
+                and use_zero_thinking
+                and "thinking" in (api_err.message or "").lower()
+            ):
                 logger.info(
-                    f"[UPDATE] Switched active extraction model to '{active_model}'."
+                    f"[UPDATE] Model '{active_model}' does not accept thinking_budget=0; retrying with default thinking."
                 )
+                use_zero_thinking = False
+                continue
+
+            daily_quota_hit = _is_daily_quota_error(api_err)
+            should_failover_model = (
+                api_err.code in (404, 503, 504) or daily_quota_hit
+            ) and model_switches < max_model_switches
+
+            if should_failover_model:
+                reason = (
+                    "429 DAILY QUOTA EXHAUSTED"
+                    if daily_quota_hit
+                    else f"HTTP {api_err.code}"
+                )
+                _switch_model(reason)
                 continue
 
             is_retryable = api_err.code in (429, 500, 502, 503, 504)
@@ -281,7 +386,11 @@ def extract_document_batch(
                 f"[EXCEPT] Gemini API error on batch (code={api_err.code}): {api_err.message}"
             )
             raise
+
         except Exception as exc:
+            if _is_timeout_exception(exc) and model_switches < max_model_switches:
+                _switch_model("REQUEST TIMEOUT")
+                continue
             logger.error(f"[EXCEPT] Unexpected batch extraction failure: {exc}")
             raise
 

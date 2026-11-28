@@ -1,132 +1,124 @@
 from typing import Literal
 from pydantic import BaseModel, Field
 
+DocumentFamily = Literal["service_invoice", "bank_statement", "scanned_receipt"]
+
 
 class InvoiceLineItem(BaseModel):
-    """Schema representing a single billed service line item inside an invoice."""
+    """Single billed service line inside a service invoice."""
 
-    description: str = Field(description="Description of the service provided.")
-    quantity: int = Field(ge=1, description="Quantity of service units billed.")
-    unit_price: float = Field(ge=0.0, description="Unit price in BRL as a decimal number.")
-    subtotal: float = Field(ge=0.0, description="Line item subtotal in BRL as a decimal number.")
-    page_number: int = Field(ge=1, description="1-based page number within this specific document.")
+    description: str = Field(description="Service description as printed on the invoice.")
+    quantity: int = Field(ge=1, description="Billed quantity.")
+    unit_price: float = Field(description="Unit price in BRL.")
+    subtotal: float = Field(description="Declared line subtotal in BRL.")
+    page_number: int = Field(ge=1, description="1-based page number where this item appears.")
 
 
 class ServiceInvoiceSchema(BaseModel):
-    """Structured extraction schema for Brazilian service invoices (NFS-e)."""
+    """Structured representation of a Brazilian service invoice (NFS-e)."""
 
-    doc_type: Literal["service_invoice"] = "service_invoice"
-    invoice_number: str = Field(description="Invoice identifier number (e.g., NFS-2026001).")
-    issue_date: str = Field(description="Issue date normalized to ISO format YYYY-MM-DD.")
-    issuer_name: str = Field(description="Legal corporate name of the service provider.")
-    issuer_cnpj: str = Field(description="Provider CNPJ exactly as written in the document.")
-    recipient_name: str = Field(description="Legal corporate name of the service recipient.")
-    recipient_cnpj: str = Field(description="Recipient CNPJ exactly as written in the document.")
-    items: list[InvoiceLineItem] = Field(description="List of all billed service items.")
-    declared_total: float = Field(
-        description="Final total amount declared on the invoice in BRL as a decimal number."
-    )
-    page_number: int = Field(
-        ge=1, description="1-based page number of the invoice total within this document."
-    )
+    invoice_number: str = Field(description="Official invoice number.")
+    issue_date: str = Field(description="Normalized issue date in YYYY-MM-DD format.")
+    issuer_name: str = Field(description="Service provider corporate name.")
+    issuer_cnpj: str = Field(description="Service provider CNPJ exactly as printed.")
+    recipient_name: str = Field(description="Client corporate name.")
+    recipient_cnpj: str = Field(description="Client CNPJ exactly as printed.")
+    items: list[InvoiceLineItem] = Field(description="All billed line items.")
+    declared_total: float = Field(description="Declared total invoice amount in BRL.")
+    page_number: int = Field(ge=1, description="1-based page number of the invoice total.")
 
 
 class BankTransactionItem(BaseModel):
-    """Schema representing a single ledger entry in a bank statement."""
+    """Single debit or credit ledger entry inside a corporate bank statement."""
 
-    date: str = Field(description="Transaction date normalized to ISO format YYYY-MM-DD.")
-    description: str = Field(description="Transaction history or counterparty description.")
-    amount: float = Field(
-        description=(
-            "Signed monetary value in BRL. Convert parenthesized amounts such as "
-            "(R$ 410,50) or negative signs into negative floats like -410.50."
-        )
-    )
-    page_number: int = Field(ge=1, description="1-based page number within this specific document.")
+    date: str = Field(description="Transaction date in YYYY-MM-DD format.")
+    description: str = Field(description="Transaction description.")
+    amount: float = Field(description="Signed amount in BRL (negative for debits, positive for credits).")
+    page_number: int = Field(ge=1, description="1-based page number where this entry appears.")
 
 
 class BankStatementSchema(BaseModel):
-    """Structured extraction schema for corporate bank account statements."""
+    """Structured representation of a corporate bank account statement."""
 
-    doc_type: Literal["bank_statement"] = "bank_statement"
-    bank_name: str = Field(description="Name of the financial institution.")
-    account_holder: str = Field(description="Corporate name of the account holder.")
-    account_cnpj: str = Field(description="Account holder CNPJ exactly as written.")
-    agency: str = Field(description="Bank branch/agency code.")
-    account_number: str = Field(description="Checking account number with check digit.")
-    opening_balance: float = Field(description="Opening balance in BRL as a decimal number.")
-    declared_closing_balance: float = Field(
-        description="Final closing balance declared at the end of the statement in BRL."
-    )
-    transactions: list[BankTransactionItem] = Field(
-        description="Chronological list of all statement transactions."
-    )
-    page_number: int = Field(
-        ge=1, description="1-based page number of the closing balance within this document."
-    )
+    bank_name: str = Field(description="Issuing bank name.")
+    account_holder: str = Field(description="Account holder corporate name.")
+    account_cnpj: str = Field(description="Account holder CNPJ exactly as printed.")
+    agency: str = Field(description="Bank branch code.")
+    account_number: str = Field(description="Bank account number.")
+    opening_balance: float = Field(description="Opening balance in BRL.")
+    declared_closing_balance: float = Field(description="Declared closing balance in BRL.")
+    transactions: list[BankTransactionItem] = Field(description="All ledger entries in order.")
+    page_number: int = Field(ge=1, description="1-based page number of the closing balance.")
 
 
 class ScannedReceiptSchema(BaseModel):
-    """Structured extraction schema for rasterized/scanned payment receipts."""
+    """Structured representation of a scanned payment receipt."""
 
-    doc_type: Literal["scanned_receipt"] = "scanned_receipt"
-    receipt_number: str = Field(description="Receipt identifier code (e.g., REC-9001).")
-    issue_date: str = Field(description="Issue date normalized to ISO format YYYY-MM-DD.")
-    payer_name: str = Field(description="Corporate name of the payer.")
-    payer_cnpj: str = Field(description="Payer CNPJ exactly as written.")
-    payee_name: str = Field(description="Full name of the individual payee.")
-    payee_cpf: str = Field(description="Payee CPF exactly as written.")
-    service_description: str = Field(description="Description of the service paid for.")
-    declared_total: float = Field(description="Total amount received in BRL as a decimal number.")
-    page_number: int = Field(
-        ge=1, description="1-based page number where the receipt appears within this document."
-    )
+    receipt_number: str = Field(description="Receipt identifier.")
+    issue_date: str = Field(description="Payment date in YYYY-MM-DD format.")
+    payer_name: str = Field(description="Payer corporate name.")
+    payer_cnpj: str = Field(description="Payer CNPJ exactly as printed.")
+    payee_name: str = Field(description="Payee full name.")
+    payee_cpf: str = Field(description="Payee CPF exactly as printed.")
+    service_description: str = Field(description="Description of the paid service.")
+    declared_total: float = Field(description="Declared payment amount in BRL.")
+    page_number: int = Field(ge=1, description="1-based page number of the receipt.")
 
 
-class BatchInvoiceItem(BaseModel):
-    """Labeled invoice extraction item inside a multi-document batch."""
-
-    source_filename: str = Field(description="Exact PDF filename label provided before this file.")
+class BatchServiceInvoiceItem(BaseModel):
+    source_filename: str
     extracted_data: ServiceInvoiceSchema
 
 
 class BatchServiceInvoiceResponse(BaseModel):
-    """Batch response containing extracted data for multiple service invoices."""
-
-    documents: list[BatchInvoiceItem]
+    documents: list[BatchServiceInvoiceItem]
 
 
-class BatchStatementItem(BaseModel):
-    """Labeled bank statement extraction item inside a multi-document batch."""
-
-    source_filename: str = Field(description="Exact PDF filename label provided before this file.")
+class BatchBankStatementItem(BaseModel):
+    source_filename: str
     extracted_data: BankStatementSchema
 
 
 class BatchBankStatementResponse(BaseModel):
-    """Batch response containing extracted data for multiple bank statements."""
-
-    documents: list[BatchStatementItem]
+    documents: list[BatchBankStatementItem]
 
 
-class BatchReceiptItem(BaseModel):
-    """Labeled scanned receipt extraction item inside a multi-document batch."""
-
-    source_filename: str = Field(description="Exact PDF filename label provided before this file.")
+class BatchScannedReceiptItem(BaseModel):
+    source_filename: str
     extracted_data: ScannedReceiptSchema
 
 
 class BatchScannedReceiptResponse(BaseModel):
-    """Batch response containing extracted data for multiple scanned receipts."""
+    documents: list[BatchScannedReceiptItem]
 
-    documents: list[BatchReceiptItem]
+
+class MixedBatchDocumentItem(BaseModel):
+    """Single extracted document inside a multi-family batch response."""
+
+    source_filename: str = Field(
+        description="Exact PDF filename from the '--- DOCUMENT FILE: <filename> ---' header."
+    )
+    doc_type: DocumentFamily = Field(
+        description="Document category matching filename prefix and visual layout."
+    )
+    extracted_data: ServiceInvoiceSchema | BankStatementSchema | ScannedReceiptSchema = Field(
+        description="Structured fields extracted for this specific document."
+    )
+
+
+class BatchMixedDocumentResponse(BaseModel):
+    """Batch response containing extracted records across mixed document families."""
+
+    documents: list[MixedBatchDocumentItem] = Field(
+        description="Extracted structured payload for every attached PDF in the batch."
+    )
 
 
 class ExtractedDocumentEnvelope(BaseModel):
-    """Unified output envelope wrapping extracted payload and audit metadata."""
+    """Persisted JSON envelope wrapping extracted structured data with lineage metadata."""
 
-    doc_id: str = Field(description="Document identifier matching the PDF stem.")
-    source_filename: str = Field(description="Original PDF filename.")
-    doc_type: Literal["service_invoice", "bank_statement", "scanned_receipt"]
-    model_used: str = Field(description="Gemini model identifier used for extraction.")
+    doc_id: str
+    source_filename: str
+    doc_type: DocumentFamily
+    model_used: str
     extracted_data: ServiceInvoiceSchema | BankStatementSchema | ScannedReceiptSchema

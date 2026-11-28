@@ -1,12 +1,15 @@
 import time
-from typing import Literal
+from typing import Any, Literal
 from google import genai
 from google.genai import errors, types
 from pydantic import BaseModel, Field
 from src.extraction.extractor import (
     DEFAULT_MODEL_ALIAS,
     _is_daily_quota_error,
+    _is_timeout_exception,
     discover_next_available_model,
+    get_preferred_extraction_model,
+    set_cached_working_model,
 )
 from src.logger import get_logger
 from src.rag.vector_store import LocalNumpyVectorStore, RetrievedChunk
@@ -78,10 +81,11 @@ def answer_financial_question(
     audit_status: Literal["PASS", "FAIL"] | None = None,
     doc_type: Literal["service_invoice", "bank_statement", "scanned_receipt"] | None = None,
     doc_id: str | None = None,
+    disable_thinking: bool = True,
     temperature: float = 0.0,
     max_retries: int = 3,
-    base_retry_delay: float = 5.0,
-    max_model_switches: int = 5,
+    base_retry_delay: float = 3.0,
+    max_model_switches: int = 6,
 ) -> RagQueryResponse:
     """Retrieve relevant audited chunks and synthesize a page-cited answer using Gemini."""
     if not question.strip():
@@ -132,20 +136,25 @@ def answer_financial_question(
         f"RETRIEVED AUDITED EVIDENCE:\n{context_block}"
     )
 
-    config = types.GenerateContentConfig(
-        system_instruction=RAG_SYSTEM_PROMPT,
-        temperature=temperature,
-        response_mime_type="application/json",
-        response_schema=RagStructuredPayload,
-    )
-
-    active_model = model_name.removeprefix("models/")
+    active_model = get_preferred_extraction_model(model_name)
     blocked_models: set[str] = set()
+    use_zero_thinking = disable_thinking
     attempt = 1
     model_switches = 0
 
     while attempt <= max_retries:
         try:
+            config_kwargs: dict[str, Any] = {
+                "system_instruction": RAG_SYSTEM_PROMPT,
+                "temperature": temperature,
+                "response_mime_type": "application/json",
+                "response_schema": RagStructuredPayload,
+            }
+            if use_zero_thinking:
+                config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
+
+            config = types.GenerateContentConfig(**config_kwargs)
+
             logger.debug(
                 f"[DEBUG] Synthesizing RAG answer with '{active_model}' "
                 f"from {len(retrieved)} retrieved chunk(s)."
@@ -165,6 +174,7 @@ def answer_financial_question(
             if parsed is None:
                 raise RuntimeError("Empty structured RAG response returned by Gemini.")
 
+            set_cached_working_model(active_model)
             return RagQueryResponse(
                 question=question,
                 answer=parsed.answer,
@@ -175,9 +185,23 @@ def answer_financial_question(
             )
 
         except errors.APIError as api_err:
+            if (
+                api_err.code == 400
+                and use_zero_thinking
+                and "thinking" in (api_err.message or "").lower()
+            ):
+                use_zero_thinking = False
+                continue
+
             daily_quota_hit = _is_daily_quota_error(api_err)
-            if (api_err.code == 404 or daily_quota_hit) and model_switches < max_model_switches:
-                reason = "404 NOT_FOUND" if api_err.code == 404 else "429 DAILY QUOTA EXHAUSTED"
+            if (
+                api_err.code in (404, 503, 504) or daily_quota_hit
+            ) and model_switches < max_model_switches:
+                reason = (
+                    "429 DAILY QUOTA EXHAUSTED"
+                    if daily_quota_hit
+                    else f"HTTP {api_err.code}"
+                )
                 logger.warning(
                     f"[EXCEPT] Generative model '{active_model}' unavailable ({reason}). "
                     "Discovering next active model..."
@@ -207,6 +231,21 @@ def answer_financial_question(
             logger.error(
                 f"[EXCEPT] Gemini RAG generation error (code={api_err.code}): {api_err.message}"
             )
+            raise
+
+        except Exception as exc:
+            if _is_timeout_exception(exc) and model_switches < max_model_switches:
+                blocked_models.add(active_model)
+                active_model = discover_next_available_model(
+                    client=client, blocked_models=blocked_models
+                )
+                model_switches += 1
+                attempt = 1
+                logger.warning(
+                    f"[EXCEPT] RAG request timed out; switched model to '{active_model}'."
+                )
+                continue
+            logger.error(f"[EXCEPT] Unexpected RAG error: {exc}")
             raise
 
     raise RuntimeError(f"Exhausted {max_retries} attempts for RAG answer synthesis.")

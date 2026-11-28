@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auditoria Automática de Documentos Financeiros e Assistente de IA</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1120;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 28px 20px 64px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .header-text {
+      width: 100%;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      width: 100%;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      margin-top: 4px;
+    }
+
+    .lang-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      min-width: 102px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.15);
+    }
+
+    #globalKeyBadge {
+      min-width: 265px;
+      text-align: center;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-badge {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .description {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #334155;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #475569;
+    }
+
+    .status-pill {
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .status-ok {
+      background: var(--success-bg);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .status-warn {
+      background: var(--warning-bg);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .status-fail {
+      background: var(--danger-bg);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .key-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .input-group {
+      flex: 1;
+      min-width: 260px;
+      display: flex;
+      position: relative;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    select {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    .toggle-visibility {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .helper-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .helper-box a {
+      color: #60a5fa;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .progress-area {
+      margin-top: 14px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      transition: width 0.25s ease;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pane {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      height: 360px;
+      overflow: hidden;
+    }
+
+    .pane-header {
+      padding: 10px 14px;
+      background: rgba(30, 41, 59, 0.85);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .pane-body {
+      padding: 10px 14px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .doc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .doc-list li a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid transparent;
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+
+    .doc-list li a:hover {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.14);
+      color: #ffffff;
+    }
+
+    .doc-tag {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    pre.json-viewer {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .metric-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .metric-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .metric-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 0.88rem;
+    }
+
+    .audit-table th,
+    .audit-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .audit-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      background: var(--surface-alt);
+    }
+
+    .verdict-box {
+      margin-top: 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .verdict-text {
+      white-space: pre-line;
+      font-size: 0.95rem;
+      color: #f1f5f9;
+      margin-bottom: 14px;
+    }
+
+    .citations-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .citation-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    .citation-chip:hover {
+      background: rgba(59, 130, 246, 0.3);
+      color: #ffffff;
+    }
+
+    .ask-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .ask-row input {
+      flex: 2;
+      min-width: 240px;
+    }
+
+    .ask-row select {
+      flex: 1;
+      min-width: 190px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .error-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      font-size: 0.9rem;
+    }
+
+    .app-footer {
+      margin-top: 6px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .app-footer strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-links a {
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+
+    .footer-links a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-text">
+        <h1 id="uiMainTitle">Auditoria Automática de Documentos Financeiros e Assistente de IA</h1>
+        <p id="uiSubtitle">Geração de documentos sintéticos, extração multimodal, validação matemática/fiscal e parecer fundamentado com citação de página.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="lang-btn" id="langToggleBtn">English</button>
+        <span id="globalKeyBadge" class="status-pill status-warn">Verificando chave de API...</span>
+      </div>
+    </header>
+
+    <!-- CONFIGURAÇÃO DA API KEY -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="step-badge" id="badgeConfig">Configuração</span>
+          <span id="titleConfig">Chave de API do Google Gemini</span>
+        </div>
+      </div>
+      <p class="description" id="descConfig">
+        O motor de extração e o assistente de IA dependem de uma chave ativa do Google Gemini para funcionar.
+      </p>
+
+      <div class="key-row">
+        <div class="input-group">
+          <input
+            type="password"
+            id="apiKeyInput"
+            placeholder="Cole aqui sua chave GEMINI_API_KEY (ex.: AIzaSy...)"
+            autocomplete="off"
+          />
+          <button type="button" class="toggle-visibility" id="toggleKeyBtn">Mostrar</button>
+        </div>
+        <button type="button" class="btn" id="saveKeyBtn">Conectar Chave</button>
+      </div>
+
+      <label class="switch-row">
+        <input type="checkbox" id="saveToEnvToggle" checked />
+        <span id="labelSaveEnv">Salvar chave no arquivo .env para os próximos acessos</span>
+      </label>
+
+      <div class="helper-box" id="helperKeyBox">
+        Ainda não tem uma chave? Gere gratuitamente em
+        <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer">
+          https://aistudio.google.com/api-keys
+        </a>.
+        <br />
+        <strong>Aviso:</strong> Caso o botão de criar chave não esteja clicável na página do Google AI Studio, crie primeiro um novo projeto por lá e depois gere a chave vinculada a esse projeto para usá-la neste sistema.
+      </div>
+      <div id="keyFeedback" class="error-banner hidden"></div>
+    </section>
+
+    <!-- ETAPA 1: GERAR DOCUMENTOS -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="step-badge" id="badgeStep1">Etapa 1</span>
+          <span id="titleStep1">Geração de Documentos Financeiros</span>
+        </div>
+        <span id="genCountBadge" class="status-pill status-warn">0/18 documentos gerados</span>
+      </div>
+      <p class="description" id="descStep1">
+        Serão gerados 18 documentos financeiros brasileiros em PDF: notas fiscais de serviço, extratos bancários corporativos e recibos digitalizados com ruído visual e inclinação para simular escaneamentos reais, contendo falhas propositais de soma e cadastro para testar a auditoria.
+      </p>
+
+      <button type="button" class="btn" id="btnGenerate">Gerar Documentos</button>
+
+      <div class="progress-area">
+        <div class="progress-meta">
+          <span id="genStatusText">Aguardando início da geração...</span>
+          <span id="genCounterText">0/18</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="genProgressBar"></div>
+        </div>
+      </div>
+      <div id="genError" class="error-banner hidden"></div>
+
+      <div id="splitDocumentsArea" class="split-grid hidden">
+        <div class="pane">
+          <div class="pane-header">
+            <span id="paneDocsTitle">Documentos Gerados (clique para abrir o PDF)</span>
+            <span id="listTotalBadge" class="doc-tag">0 arquivos</span>
+          </div>
+          <div class="pane-body">
+            <ul id="generatedDocsList" class="doc-list"></ul>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-header">
+            <span id="paneGtTitle">Gabarito</span>
+            <span class="doc-tag">ground_truth.json</span>
+          </div>
+          <div class="pane-body">
+            <pre id="groundTruthPre" class="json-viewer">Aguardando geração do gabarito...</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ETAPA 2: EXTRAIR DADOS -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="step-badge" id="badgeStep2">Etapa 2</span>
+          <span id="titleStep2">Extração Estruturada com Gemini</span>
+        </div>
+        <span id="extractCountBadge" class="status-pill status-warn">0/18 extraídos</span>
+      </div>
+      <p class="description" id="descStep2">
+        Processa os 18 documentos em 3 lotes paralelos especializados (até 20 páginas por requisição) com raciocínio desativado para baixa latência, extraindo valores, datas, itens, CNPJs, CPFs e números de página.
+      </p>
+
+      <button type="button" class="btn" id="btnExtract">Extrair Dados</button>
+
+      <div class="progress-area">
+        <div class="progress-meta">
+          <span id="extractStatusText">Aguardando extração...</span>
+          <span id="extractCounterText">0/18</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="extractProgressBar"></div>
+        </div>
+      </div>
+      <div id="extractError" class="error-banner hidden"></div>
+    </section>
+
+    <!-- ETAPA 3: AUDITAR DADOS -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="step-badge" id="badgeStep3">Etapa 3</span>
+          <span id="titleStep3">Auditoria Matemática e Fiscal Determinística</span>
+        </div>
+        <span id="auditBadge" class="status-pill status-warn">Pendente</span>
+      </div>
+      <p class="description" id="descStep3">
+        Executa regras determinísticas com precisão decimal exata e validação Módulo 11 de CNPJ e CPF sobre todos os dados extraídos, comparando o resultado com o gabarito.
+      </p>
+
+      <button type="button" class="btn" id="btnAudit">Auditar Dados</button>
+      <div id="auditError" class="error-banner hidden"></div>
+
+      <div id="auditResultsArea" class="hidden">
+        <div id="auditMetricsGrid" class="metrics-grid"></div>
+        <div style="overflow-x: auto;">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th id="thDoc">Documento</th>
+                <th id="thType">Tipo</th>
+                <th id="thStatus">Status</th>
+                <th id="thCount">Ocorrências</th>
+                <th id="thDetails">Detalhes da Divergência</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ETAPA 4: USAR ASSISTENTE DE IA -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="step-badge" id="badgeStep4">Etapa 4</span>
+          <span id="titleStep4">Veredito Final e Consulta com Assistente de IA</span>
+        </div>
+        <span id="aiBadge" class="status-pill status-warn">Pronto para análise</span>
+      </div>
+      <p class="description" id="descStep4">
+        Indexa os documentos auditados e utiliza o Gemini para emitir um veredito claro em linguagem natural apontando os documentos reprovados, os valores divergentes e a página exata de cada evidência.
+      </p>
+
+      <button type="button" class="btn" id="btnVerdict">Usar assistente de IA</button>
+
+      <div id="aiProgressArea" class="progress-area hidden">
+        <div class="progress-meta">
+          <span id="aiStatusText">Preparando índice vetorial e gerando veredito...</span>
+          <span id="aiModelText"></span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="aiProgressBar"></div>
+        </div>
+      </div>
+      <div id="aiError" class="error-banner hidden"></div>
+
+      <div id="verdictArea" class="verdict-box hidden">
+        <div id="verdictText" class="verdict-text"></div>
+        <div id="citationsTitle" style="font-size: 0.84rem; color: var(--text-muted); font-weight: 600;">
+          Fontes citadas (clique para abrir o PDF):
+        </div>
+        <div id="verdictCitations" class="citations-row"></div>
+
+        <div class="ask-row">
+          <input
+            type="text"
+            id="customQuestionInput"
+            placeholder="Faça outra pergunta sobre os documentos (ex.: Qual foi o erro no extrato statement_05.pdf?)"
+          />
+          <select id="ragStatusFilter">
+            <option value="" id="optAllDocs">Todos os documentos</option>
+            <option value="FAIL" id="optFailDocs">Apenas reprovados (FAIL)</option>
+            <option value="PASS" id="optPassDocs">Apenas aprovados (PASS)</option>
+          </select>
+          <button type="button" class="btn btn-secondary" id="btnAskCustom">Perguntar</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span id="footerCreditText">Desenvolvido por <strong>Jefferson Nhan</strong></span>
+      <div class="footer-links">
+        <a href="https://github.com/JeffeGN" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span>•</span>
+        <a href="https://www.linkedin.com/in/jefferson-nhan/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    let currentLang = localStorage.getItem("ui_lang") === "en" ? "en" : "pt";
+    let cachedState = {
+      apiKeyConfigured: false,
+      apiKeyMasked: "",
+      files: [],
+      groundTruth: null,
+      extractedCount: 0,
+      auditData: null,
+      ragResponse: null,
+    };
+
+    const I18N = {
+      pt: {
+        langToggle: "English",
+        mainTitle: "Auditoria Automática de Documentos Financeiros e Assistente de IA",
+        subtitle: "Geração de documentos sintéticos, extração multimodal, validação matemática/fiscal e parecer fundamentado com citação de página.",
+        keyConnected: (m) => `Chave Gemini conectada (${m})`,
+        keyMissing: "Chave Gemini não configurada",
+        badgeConfig: "Configuração",
+        titleConfig: "Chave de API do Google Gemini",
+        descConfig: "O motor de extração e o assistente de IA dependem de uma chave ativa do Google Gemini para funcionar.",
+        keyPlaceholderEmpty: "Cole aqui sua chave GEMINI_API_KEY (ex.: AIzaSy...)",
+        keyPlaceholderActive: (m) => `Chave ativa: ${m} (digite outra apenas se quiser substituir)`,
+        showBtn: "Mostrar",
+        hideBtn: "Ocultar",
+        saveKeyBtn: "Conectar Chave",
+        labelSaveEnv: "Salvar chave no arquivo .env para os próximos acessos",
+        helperKeyHtml: `Ainda não tem uma chave? Gere gratuitamente em <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer">https://aistudio.google.com/api-keys</a>.<br /><strong>Aviso:</strong> Caso o botão de criar chave não esteja clicável na página do Google AI Studio, crie primeiro um novo projeto por lá e depois gere a chave vinculada a esse projeto para usá-la neste sistema.`,
+        badgeStep1: "Etapa 1",
+        titleStep1: "Geração de Documentos Financeiros",
+        descStep1: "Serão gerados 18 documentos financeiros brasileiros em PDF: notas fiscais de serviço, extratos bancários corporativos e recibos digitalizados com ruído visual e inclinação para simular escaneamentos reais, contendo falhas propositais de soma e cadastro para testar a auditoria.",
+        btnGenerate: "Gerar Documentos",
+        genBadge: (c, t) => `${c}/${t} documentos gerados`,
+        genWaiting: "Aguardando início da geração...",
+        genDone: (c, t) => `${c}/${t} documentos gerados — Processo completado!`,
+        genRunning: (c, t) => `Gerando documentos: ${c}/${t} criados...`,
+        paneDocsTitle: "Documentos Gerados (clique para abrir o PDF)",
+        paneGtTitle: "Gabarito",
+        filesCount: (n) => `${n} arquivo(s)`,
+        badgeStep2: "Etapa 2",
+        titleStep2: "Extração Estruturada com Gemini",
+        descStep2: "Processa os 18 documentos em 3 lotes paralelos especializados (até 20 páginas por requisição) com raciocínio desativado para baixa latência, extraindo valores, datas, itens, CNPJs, CPFs e números de página.",
+        btnExtract: "Extrair Dados",
+        extractBadge: (c, t) => `${c}/${t} extraídos`,
+        extractWaiting: "Aguardando extração...",
+        extractReady: (c, t) => `${c}/${t} documentos extraídos prontos para auditoria.`,
+        badgeStep3: "Etapa 3",
+        titleStep3: "Auditoria Matemática e Fiscal Determinística",
+        descStep3: "Executa regras determinísticas com precisão decimal exata e validação Módulo 11 de CNPJ e CPF sobre todos os dados extraídos, comparando o resultado com o gabarito.",
+        btnAudit: "Auditar Dados",
+        auditPending: "Pendente",
+        auditScoreBadge: (p, f) => `${p} Aprovados | ${f} Reprovados`,
+        thDoc: "Documento",
+        thType: "Tipo",
+        thStatus: "Status",
+        thCount: "Ocorrências",
+        thDetails: "Detalhes da Divergência",
+        noFindings: "Nenhuma divergência encontrada.",
+        pageShort: "Pág.",
+        badgeStep4: "Etapa 4",
+        titleStep4: "Veredito Final e Consulta com Assistente de IA",
+        descStep4: "Indexa os documentos auditados e utiliza o Gemini para emitir um veredito claro em linguagem natural apontando os documentos reprovados, os valores divergentes e a página exata de cada evidência.",
+        btnVerdict: "Usar assistente de IA",
+        aiReadyBadge: "Pronto para análise",
+        citationsTitle: "Fontes citadas (clique para abrir o PDF):",
+        pageWord: "Página",
+        customPlaceholder: "Faça outra pergunta sobre os documentos (ex.: Qual foi o erro no extrato statement_05.pdf?)",
+        optAllDocs: "Todos os documentos",
+        optFailDocs: "Apenas reprovados (FAIL)",
+        optPassDocs: "Apenas aprovados (PASS)",
+        btnAsk: "Perguntar",
+        btnAsking: "Consultando...",
+        catInvoice: "Nota Fiscal",
+        catStatement: "Extrato Bancário",
+        catReceipt: "Recibo Escaneado",
+        docTypes: {
+          service_invoice: "Nota Fiscal de Serviço",
+          bank_statement: "Extrato Bancário",
+          scanned_receipt: "Recibo Digitalizado",
+        },
+        scoreCardTitle: "Placar da Auditoria",
+        scoreCardSub: (t) => `Total de ${t} documentos conferidos`,
+        gtCardTitle: "Acurácia vs. Gabarito",
+        footerCreditHtml: "Desenvolvido por <strong>Jefferson Nhan</strong>",
+      },
+      en: {
+        langToggle: "Português",
+        mainTitle: "Automated Financial Document Audit & AI Assistant",
+        subtitle: "Synthetic document generation, multimodal extraction, deterministic math/tax validation, and page-cited AI verdicts.",
+        keyConnected: (m) => `Gemini Key connected (${m})`,
+        keyMissing: "Gemini Key not configured",
+        badgeConfig: "Setup",
+        titleConfig: "Google Gemini API Key",
+        descConfig: "The extraction engine and AI assistant require an active Google Gemini API key to operate.",
+        keyPlaceholderEmpty: "Paste your GEMINI_API_KEY here (e.g., AIzaSy...)",
+        keyPlaceholderActive: (m) => `Active key: ${m} (enter another only to replace)`,
+        showBtn: "Show",
+        hideBtn: "Hide",
+        saveKeyBtn: "Connect Key",
+        labelSaveEnv: "Save key to .env file for future sessions",
+        helperKeyHtml: `Don't have a key yet? Generate one for free at <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer">https://aistudio.google.com/api-keys</a>.<br /><strong>Note:</strong> If the create key button is disabled on Google AI Studio, create a new project there first and then generate the key linked to that project.`,
+        badgeStep1: "Stage 1",
+        titleStep1: "Financial Document Generation",
+        descStep1: "Generates 18 synthetic Brazilian financial PDFs: service invoices, corporate bank statements, and scanned receipts with visual noise and skew to simulate real scans, including deliberate math and tax ID anomalies.",
+        btnGenerate: "Generate Documents",
+        genBadge: (c, t) => `${c}/${t} documents generated`,
+        genWaiting: "Waiting to start generation...",
+        genDone: (c, t) => `${c}/${t} documents generated — Process completed!`,
+        genRunning: (c, t) => `Generating documents: ${c}/${t} created...`,
+        paneDocsTitle: "Generated Documents (click to open PDF)",
+        paneGtTitle: "Ground Truth",
+        filesCount: (n) => `${n} file(s)`,
+        badgeStep2: "Stage 2",
+        titleStep2: "Structured Extraction with Gemini",
+        descStep2: "Processes all 18 documents in 3 parallel specialized batches (up to 20 pages per request) with thinking disabled for low latency, extracting amounts, dates, items, CNPJs, CPFs, and page numbers.",
+        btnExtract: "Extract Data",
+        extractBadge: (c, t) => `${c}/${t} extracted`,
+        extractWaiting: "Waiting for extraction...",
+        extractReady: (c, t) => `${c}/${t} extracted documents ready for audit.`,
+        badgeStep3: "Stage 3",
+        titleStep3: "Deterministic Math & Tax Audit",
+        descStep3: "Runs deterministic rules with exact Decimal arithmetic and Modulo-11 CNPJ/CPF validation across all extracted records, benchmarking results against the ground truth.",
+        btnAudit: "Audit Data",
+        auditPending: "Pending",
+        auditScoreBadge: (p, f) => `${p} Passed | ${f} Failed`,
+        thDoc: "Document",
+        thType: "Type",
+        thStatus: "Status",
+        thCount: "Findings",
+        thDetails: "Discrepancy Details",
+        noFindings: "No discrepancies found.",
+        pageShort: "Page",
+        badgeStep4: "Stage 4",
+        titleStep4: "Final Verdict & AI Assistant Query",
+        descStep4: "Indexes audited documents and uses Gemini to deliver a clear natural-language verdict highlighting rejected files, exact discrepant values, and source page citations.",
+        btnVerdict: "Use AI Assistant",
+        aiReadyBadge: "Ready for analysis",
+        citationsTitle: "Cited sources (click to open PDF):",
+        pageWord: "Page",
+        customPlaceholder: "Ask another question about the documents (e.g., What was the balance error in statement_05.pdf?)",
+        optAllDocs: "All documents",
+        optFailDocs: "Rejected only (FAIL)",
+        optPassDocs: "Approved only (PASS)",
+        btnAsk: "Ask",
+        btnAsking: "Querying...",
+        catInvoice: "Service Invoice",
+        catStatement: "Bank Statement",
+        catReceipt: "Scanned Receipt",
+        docTypes: {
+          service_invoice: "Service Invoice",
+          bank_statement: "Bank Statement",
+          scanned_receipt: "Scanned Receipt",
+        },
+        scoreCardTitle: "Audit Scoreboard",
+        scoreCardSub: (t) => `Total of ${t} documents audited`,
+        gtCardTitle: "Accuracy vs. Ground Truth",
+        footerCreditHtml: "Developed by <strong>Jefferson Nhan</strong>",
+      },
+    };
+
+    function t() {
+      return I18N[currentLang];
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem("ui_lang", lang);
+      document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+      const dict = t();
+
+      document.title = dict.mainTitle;
+      document.getElementById("langToggleBtn").textContent = dict.langToggle;
+      document.getElementById("uiMainTitle").textContent = dict.mainTitle;
+      document.getElementById("uiSubtitle").textContent = dict.subtitle;
+
+      document.getElementById("badgeConfig").textContent = dict.badgeConfig;
+      document.getElementById("titleConfig").textContent = dict.titleConfig;
+      document.getElementById("descConfig").textContent = dict.descConfig;
+      document.getElementById("saveKeyBtn").textContent = dict.saveKeyBtn;
+      document.getElementById("labelSaveEnv").textContent = dict.labelSaveEnv;
+      document.getElementById("helperKeyBox").innerHTML = dict.helperKeyHtml;
+
+      const keyInput = document.getElementById("apiKeyInput");
+      document.getElementById("toggleKeyBtn").textContent =
+        keyInput.type === "password" ? dict.showBtn : dict.hideBtn;
+
+      document.getElementById("badgeStep1").textContent = dict.badgeStep1;
+      document.getElementById("titleStep1").textContent = dict.titleStep1;
+      document.getElementById("descStep1").textContent = dict.descStep1;
+      document.getElementById("btnGenerate").textContent = dict.btnGenerate;
+      document.getElementById("paneDocsTitle").textContent = dict.paneDocsTitle;
+      document.getElementById("paneGtTitle").textContent = dict.paneGtTitle;
+
+      document.getElementById("badgeStep2").textContent = dict.badgeStep2;
+      document.getElementById("titleStep2").textContent = dict.titleStep2;
+      document.getElementById("descStep2").textContent = dict.descStep2;
+      document.getElementById("btnExtract").textContent = dict.btnExtract;
+
+      document.getElementById("badgeStep3").textContent = dict.badgeStep3;
+      document.getElementById("titleStep3").textContent = dict.titleStep3;
+      document.getElementById("descStep3").textContent = dict.descStep3;
+      document.getElementById("btnAudit").textContent = dict.btnAudit;
+      document.getElementById("thDoc").textContent = dict.thDoc;
+      document.getElementById("thType").textContent = dict.thType;
+      document.getElementById("thStatus").textContent = dict.thStatus;
+      document.getElementById("thCount").textContent = dict.thCount;
+      document.getElementById("thDetails").textContent = dict.thDetails;
+
+      document.getElementById("badgeStep4").textContent = dict.badgeStep4;
+      document.getElementById("titleStep4").textContent = dict.titleStep4;
+      document.getElementById("descStep4").textContent = dict.descStep4;
+      document.getElementById("btnVerdict").textContent = dict.btnVerdict;
+      document.getElementById("citationsTitle").textContent = dict.citationsTitle;
+      document.getElementById("customQuestionInput").placeholder = dict.customPlaceholder;
+      document.getElementById("optAllDocs").textContent = dict.optAllDocs;
+      document.getElementById("optFailDocs").textContent = dict.optFailDocs;
+      document.getElementById("optPassDocs").textContent = dict.optPassDocs;
+      document.getElementById("btnAskCustom").textContent = dict.btnAsk;
+      document.getElementById("footerCreditText").innerHTML = dict.footerCreditHtml;
+
+      updateKeyStatus(cachedState.apiKeyConfigured, cachedState.apiKeyMasked);
+
+      const genTotal = cachedState.files.length;
+      document.getElementById("genCountBadge").textContent = dict.genBadge(genTotal, 18);
+      document.getElementById("genStatusText").textContent =
+        genTotal >= 18 ? dict.genDone(genTotal, 18) : dict.genWaiting;
+      if (genTotal > 0) {
+        renderGeneratedFilesAndGabarito(cachedState.files, cachedState.groundTruth);
+      }
+
+      const extTotal = cachedState.extractedCount;
+      document.getElementById("extractCountBadge").textContent = dict.extractBadge(extTotal, 18);
+      document.getElementById("extractStatusText").textContent =
+        extTotal > 0 ? dict.extractReady(extTotal, 18) : dict.extractWaiting;
+
+      if (cachedState.auditData) {
+        renderAuditResults(cachedState.auditData);
+      } else {
+        document.getElementById("auditBadge").textContent = dict.auditPending;
+      }
+
+      if (cachedState.ragResponse) {
+        renderVerdictResponse(cachedState.ragResponse);
+      } else {
+        document.getElementById("aiBadge").textContent = dict.aiReadyBadge;
+      }
+    }
+
+    function getDocCategoryLabel(filename) {
+      const dict = t();
+      if (filename.startsWith("invoice_")) return dict.catInvoice;
+      if (filename.startsWith("statement_")) return dict.catStatement;
+      if (filename.startsWith("receipt_scan_")) return dict.catReceipt;
+      return "PDF";
+    }
+
+    function showError(elementId, message) {
+      const el = document.getElementById(elementId);
+      el.textContent = message;
+      el.classList.remove("hidden");
+    }
+
+    function clearError(elementId) {
+      const el = document.getElementById(elementId);
+      el.textContent = "";
+      el.classList.add("hidden");
+    }
+
+    function updateKeyStatus(configured, masked) {
+      cachedState.apiKeyConfigured = configured;
+      cachedState.apiKeyMasked = masked;
+      const dict = t();
+      const badge = document.getElementById("globalKeyBadge");
+      const input = document.getElementById("apiKeyInput");
+      if (configured) {
+        badge.textContent = dict.keyConnected(masked);
+        badge.className = "status-pill status-ok";
+        if (!input.value) {
+          input.placeholder = dict.keyPlaceholderActive(masked);
+        }
+      } else {
+        badge.textContent = dict.keyMissing;
+        badge.className = "status-pill status-warn";
+        input.placeholder = dict.keyPlaceholderEmpty;
+      }
+    }
+
+    function renderGeneratedFilesAndGabarito(files, groundTruth) {
+      cachedState.files = files || [];
+      if (groundTruth) cachedState.groundTruth = groundTruth;
+
+      const dict = t();
+      const area = document.getElementById("splitDocumentsArea");
+      const list = document.getElementById("generatedDocsList");
+      const totalBadge = document.getElementById("listTotalBadge");
+      const gtPre = document.getElementById("groundTruthPre");
+
+      if (!files || files.length === 0) {
+        area.classList.add("hidden");
+        return;
+      }
+
+      area.classList.remove("hidden");
+      totalBadge.textContent = dict.filesCount(files.length);
+      list.innerHTML = "";
+
+      files.forEach((filename) => {
+        const li = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = `/files/raw/${encodeURIComponent(filename)}`;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.innerHTML = `<span>${filename}</span><span class="doc-tag">${getDocCategoryLabel(filename)} ↗</span>`;
+        li.appendChild(link);
+        list.appendChild(li);
+      });
+
+      if (cachedState.groundTruth) {
+        gtPre.textContent = JSON.stringify(cachedState.groundTruth, null, 2);
+      }
+    }
+
+    function renderAuditResults(auditData) {
+      if (!auditData || !auditData.reports) return;
+      cachedState.auditData = auditData;
+
+      const dict = t();
+      const area = document.getElementById("auditResultsArea");
+      const grid = document.getElementById("auditMetricsGrid");
+      const tbody = document.getElementById("auditTableBody");
+      const badge = document.getElementById("auditBadge");
+
+      area.classList.remove("hidden");
+      badge.textContent = dict.auditScoreBadge(
+        auditData.passed_documents,
+        auditData.failed_documents
+      );
+      badge.className = "status-pill status-ok";
+
+      const ruleTests = auditData.rule_accuracies || [];
+      const bench = auditData.report.benchmark;
+
+      let cardsHtml = `
+        <div class="metric-card">
+          <div class="metric-label">${dict.scoreCardTitle}</div>
+          <div class="metric-value">${auditData.passed_documents} PASS / ${auditData.failed_documents} FAIL</div>
+          <div class="metric-sub">${dict.scoreCardSub(auditData.total_documents)}</div>
+        </div>
+      `;
+
+      if (bench) {
+        cardsHtml += `
+          <div class="metric-card">
+            <div class="metric-label">${dict.gtCardTitle}</div>
+            <div class="metric-value" style="color: #6ee7b7;">F1-Score ${(bench.f1_score * 100).toFixed(1)}%</div>
+            <div class="metric-sub">Precision ${(bench.precision * 100).toFixed(0)}% | Recall ${(bench.recall * 100).toFixed(0)}%</div>
+          </div>
+        `;
+      }
+
+      ruleTests.forEach((rule) => {
+        const label = currentLang === "en" ? rule.test_name_en || rule.test_name : rule.test_name;
+        const details = currentLang === "en" ? rule.details_en || rule.details : rule.details;
+        cardsHtml += `
+          <div class="metric-card">
+            <div class="metric-label">${label}</div>
+            <div class="metric-value">${rule.accuracy_pct.toFixed(1)}%</div>
+            <div class="metric-sub">${details}</div>
+          </div>
+        `;
+      });
+
+      grid.innerHTML = cardsHtml;
+      tbody.innerHTML = "";
+
+      auditData.reports.forEach((rep) => {
+        const tr = document.createElement("tr");
+        const statusClass = rep.status === "PASS" ? "status-ok" : "status-fail";
+        const details =
+          rep.findings.length === 0
+            ? dict.noFindings
+            : rep.findings.map((f) => `[${dict.pageShort} ${f.page_number}] ${f.message}`).join(" | ");
+
+        tr.innerHTML = `
+          <td><a href="/files/raw/${encodeURIComponent(rep.source_filename)}" target="_blank" style="color:#93c5fd;text-decoration:none;">${rep.source_filename}</a></td>
+          <td>${dict.docTypes[rep.doc_type] || rep.doc_type}</td>
+          <td><span class="status-pill ${statusClass}">${rep.status}</span></td>
+          <td>${rep.finding_count}</td>
+          <td>${details}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderVerdictResponse(ragResponse) {
+      cachedState.ragResponse = ragResponse;
+      const dict = t();
+      const area = document.getElementById("verdictArea");
+      const textEl = document.getElementById("verdictText");
+      const citationsEl = document.getElementById("verdictCitations");
+      const badge = document.getElementById("aiBadge");
+
+      area.classList.remove("hidden");
+      textEl.textContent = ragResponse.answer;
+      badge.textContent = `Model: ${ragResponse.generative_model_used}`;
+      badge.className = "status-pill status-ok";
+
+      citationsEl.innerHTML = "";
+      (ragResponse.citations || []).forEach((cit) => {
+        const a = document.createElement("a");
+        a.className = "citation-chip";
+        a.href = `/files/raw/${encodeURIComponent(cit.source_filename)}#page=${cit.page_number}`;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = `${cit.source_filename} — ${dict.pageWord} ${cit.page_number} (${cit.audit_status})`;
+        citationsEl.appendChild(a);
+      });
+    }
+
+    async function consumeSseStream(url, bodyPayload, onEvent) {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: bodyPayload ? JSON.stringify(bodyPayload) : null,
+      });
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.detail || `HTTP ${response.status}`);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const chunks = buffer.split("\n\n");
+        buffer = chunks.pop() || "";
+
+        for (const chunk of chunks) {
+          const dataLine = chunk.split("\n").find((line) => line.startsWith("data: "));
+          if (!dataLine) continue;
+          const eventObj = JSON.parse(dataLine.slice(6));
+          onEvent(eventObj);
+        }
+      }
+    }
+
+    document.getElementById("langToggleBtn").addEventListener("click", () => {
+      applyLanguage(currentLang === "pt" ? "en" : "pt");
+    });
+
+    document.getElementById("toggleKeyBtn").addEventListener("click", () => {
+      const input = document.getElementById("apiKeyInput");
+      const btn = document.getElementById("toggleKeyBtn");
+      const dict = t();
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = dict.hideBtn;
+      } else {
+        input.type = "password";
+        btn.textContent = dict.showBtn;
+      }
+    });
+
+    document.getElementById("saveKeyBtn").addEventListener("click", async () => {
+      clearError("keyFeedback");
+      const apiKey = document.getElementById("apiKeyInput").value.trim();
+      const saveToEnv = document.getElementById("saveToEnvToggle").checked;
+      if (!apiKey) {
+        showError(
+          "keyFeedback",
+          currentLang === "pt"
+            ? "Digite ou cole uma chave de API do Google Gemini antes de conectar."
+            : "Enter or paste a Google Gemini API key before connecting."
+        );
+        return;
+      }
+
+      const btn = document.getElementById("saveKeyBtn");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/config/key", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ api_key: apiKey, save_to_env: saveToEnv }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to save key.");
+        document.getElementById("apiKeyInput").value = "";
+        updateKeyStatus(true, data.masked_key);
+      } catch (err) {
+        showError("keyFeedback", err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Stage 1: Generate Documents
+    document.getElementById("btnGenerate").addEventListener("click", async () => {
+      clearError("genError");
+      const dict = t();
+      const btn = document.getElementById("btnGenerate");
+      const badge = document.getElementById("genCountBadge");
+      const statusText = document.getElementById("genStatusText");
+      const counterText = document.getElementById("genCounterText");
+      const bar = document.getElementById("genProgressBar");
+
+      btn.disabled = true;
+      badge.className = "status-pill status-warn";
+      badge.textContent = dict.genBadge(0, 18);
+      bar.style.width = "0%";
+
+      cachedState.extractedCount = 0;
+      cachedState.auditData = null;
+      cachedState.ragResponse = null;
+      document.getElementById("extractCountBadge").textContent = dict.extractBadge(0, 18);
+      document.getElementById("extractCountBadge").className = "status-pill status-warn";
+      document.getElementById("extractProgressBar").style.width = "0%";
+      document.getElementById("auditResultsArea").classList.add("hidden");
+      document.getElementById("auditBadge").textContent = dict.auditPending;
+      document.getElementById("auditBadge").className = "status-pill status-warn";
+      document.getElementById("verdictArea").classList.add("hidden");
+
+      try {
+        await consumeSseStream("/api/pipeline/generate-stream", null, (evt) => {
+          if (evt.type === "error") throw new Error(evt.message);
+
+          const pct = Math.round((evt.current / evt.total) * 100);
+          bar.style.width = `${pct}%`;
+          counterText.textContent = `${evt.current}/${evt.total}`;
+          badge.textContent = dict.genBadge(evt.current, evt.total);
+
+          if (evt.type === "progress") {
+            statusText.textContent = dict.genRunning(evt.current, evt.total);
+            if (evt.files && evt.files.length > 0) {
+              renderGeneratedFilesAndGabarito(evt.files, null);
+            }
+          } else if (evt.type === "complete") {
+            statusText.textContent = dict.genDone(evt.current, evt.total);
+            badge.className = "status-pill status-ok";
+            renderGeneratedFilesAndGabarito(evt.files, evt.ground_truth);
+          }
+        });
+      } catch (err) {
+        showError("genError", err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Stage 2: Extract Data (Parallel + Heartbeat)
+    document.getElementById("btnExtract").addEventListener("click", async () => {
+      clearError("extractError");
+      const dict = t();
+      const btn = document.getElementById("btnExtract");
+      const badge = document.getElementById("extractCountBadge");
+      const statusText = document.getElementById("extractStatusText");
+      const counterText = document.getElementById("extractCounterText");
+      const bar = document.getElementById("extractProgressBar");
+
+      btn.disabled = true;
+      badge.className = "status-pill status-warn";
+      bar.style.width = "8%";
+
+      try {
+        await consumeSseStream("/api/pipeline/extract-stream", null, (evt) => {
+          if (evt.type === "error") throw new Error(evt.message);
+
+          if (evt.type === "heartbeat") {
+            statusText.textContent = currentLang === "en" ? evt.message_en : evt.message_pt;
+            return;
+          }
+
+          const pct = Math.max(8, Math.round((evt.current / evt.total) * 100));
+          bar.style.width = `${pct}%`;
+          counterText.textContent = `${evt.current}/${evt.total}`;
+          badge.textContent = dict.extractBadge(evt.current, evt.total);
+          statusText.textContent =
+            currentLang === "en"
+              ? evt.message_en || evt.message
+              : evt.message_pt || evt.message;
+
+          if (evt.type === "complete") {
+            cachedState.extractedCount = evt.current;
+            badge.className = "status-pill status-ok";
+          }
+        });
+      } catch (err) {
+        showError("extractError", err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Stage 3: Audit Data
+    document.getElementById("btnAudit").addEventListener("click", async () => {
+      clearError("auditError");
+      const btn = document.getElementById("btnAudit");
+      btn.disabled = true;
+
+      try {
+        await consumeSseStream("/api/pipeline/audit-stream", null, (evt) => {
+          if (evt.type === "error") throw new Error(evt.message);
+          if (evt.type === "complete") {
+            renderAuditResults(evt.audit_data);
+          }
+        });
+      } catch (err) {
+        showError("auditError", err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Stage 4: Use AI Assistant
+    document.getElementById("btnVerdict").addEventListener("click", async () => {
+      clearError("aiError");
+      const btn = document.getElementById("btnVerdict");
+      const progArea = document.getElementById("aiProgressArea");
+      const statusText = document.getElementById("aiStatusText");
+      const bar = document.getElementById("aiProgressBar");
+
+      btn.disabled = true;
+      progArea.classList.remove("hidden");
+      bar.style.width = "20%";
+
+      try {
+        await consumeSseStream(
+          "/api/pipeline/verdict-stream",
+          { language: currentLang },
+          (evt) => {
+            if (evt.type === "error") throw new Error(evt.message);
+
+            if (evt.type === "heartbeat" || evt.type === "progress") {
+              if (evt.progress) bar.style.width = `${evt.progress}%`;
+              statusText.textContent =
+                currentLang === "en"
+                  ? evt.message_en || evt.message
+                  : evt.message_pt || evt.message;
+            } else if (evt.type === "complete") {
+              bar.style.width = "100%";
+              statusText.textContent =
+                currentLang === "en"
+                  ? "Verdict generated with verified page citations."
+                  : "Veredito gerado com citações verificadas.";
+              renderVerdictResponse(evt.rag_response);
+            }
+          }
+        );
+      } catch (err) {
+        showError("aiError", err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Custom follow-up question
+    document.getElementById("btnAskCustom").addEventListener("click", async () => {
+      clearError("aiError");
+      const dict = t();
+      const question = document.getElementById("customQuestionInput").value.trim();
+      const statusFilter = document.getElementById("ragStatusFilter").value || null;
+      if (question.length < 3) {
+        showError(
+          "aiError",
+          currentLang === "pt"
+            ? "Escreva uma pergunta com pelo menos 3 caracteres."
+            : "Please enter a question with at least 3 characters."
+        );
+        return;
+      }
+
+      const btn = document.getElementById("btnAskCustom");
+      btn.disabled = true;
+      btn.textContent = dict.btnAsking;
+
+      try {
+        const res = await fetch("/rag/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question: question,
+            top_k: 6,
+            min_score: 0.2,
+            audit_status: statusFilter,
+            temperature: 0.0,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Query failed.");
+        renderVerdictResponse(data);
+      } catch (err) {
+        showError("aiError", err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = dict.btnAsk;
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const res = await fetch("/api/state");
+        if (res.ok) {
+          const state = await res.json();
+          cachedState.apiKeyConfigured = state.api_key_configured;
+          cachedState.apiKeyMasked = state.api_key_masked;
+          cachedState.files = state.generated_pdfs || [];
+          cachedState.groundTruth = state.ground_truth;
+          cachedState.extractedCount = state.extracted_count || 0;
+          cachedState.auditData = state.audit_data;
+
+          if (cachedState.files.length > 0) {
+            const pct = Math.min(100, Math.round((cachedState.files.length / 18) * 100));
+            document.getElementById("genProgressBar").style.width = `${pct}%`;
+            document.getElementById("genCounterText").textContent = `${cachedState.files.length}/18`;
+            document.getElementById("genCountBadge").className =
+              cachedState.files.length >= 18 ? "status-pill status-ok" : "status-pill status-warn";
+          }
+          if (cachedState.extractedCount > 0) {
+            const pct = Math.min(100, Math.round((cachedState.extractedCount / 18) * 100));
+            document.getElementById("extractProgressBar").style.width = `${pct}%`;
+            document.getElementById("extractCounterText").textContent = `${cachedState.extractedCount}/18`;
+            document.getElementById("extractCountBadge").className =
+              cachedState.extractedCount >= 18 ? "status-pill status-ok" : "status-pill status-warn";
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load initial state:", err);
+      } finally {
+        applyLanguage(currentLang);
+      }
+    });
+  </script>
+</body>
+</html>
